@@ -1,7 +1,7 @@
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
 const levels=['Новичок','Начинающий','Средний','Продвинутый','PRO'];
-const cats=[['Линии и геометрия','Круги, эллипсы, кубы и цилиндры','Новичок'],['Орнаменты и розетки','Гипсовые розетки и симметрия','Новичок'],['Предметы и натюрморт','Кувшины, вазы, фрукты, драпировки','Начинающий'],['Перспектива и объём','Архитектура, гипсовые формы','Средний'],['Портрет','Голова, лицо, ракурсы','Продвинутый'],['Анатомия','Руки, ноги, мышцы, пропорции','Продвинутый'],['Фигура человека','Одежда и академические референсы','PRO']];
-document.querySelector('#levels').innerHTML=levels.map((x,i)=>`<div class="level"><b>0${i+1}</b>${x}</div>`).join('');
+const cats=[['Геометрические тела','Шар, куб, цилиндр, конус'],['Гипсовый орнамент','Розетки, листья, акант, рельеф'],['Предметы и драпировка','Кувшины, вазы, складки ткани'],['Гипсовые детали','Кисти и отдельные анатомические формы'],['Гипсовая голова','Череп, обрубовка, портретный бюст'],['Фигура в драпировке','Поза, пропорции, оси, движение']];
+document.querySelector('#levels').innerHTML=levels.map((x,i)=>`<button class="level" data-level="${x}"><b>0${i+1}</b><span>${x}</span><small>Открыть задания ↗</small></button>`).join('');
 document.querySelector('#categories').innerHTML=cats.map((x,i)=>`<button class="cat" data-cat="${i}"><b>${x[0]}</b><small>${x[1]}</small></button>`).join('');
 let references=[],activeReferences=[],refIndex=0,selectedCategory=null;
 const visual=document.querySelector('#visual');
@@ -42,4 +42,7 @@ document.querySelector('#minuteTab').onclick=()=>{mode='minute';document.querySe
 document.querySelector('#minuteQuick').innerHTML=[0,15,30,45].map(v=>`<button type="button" data-minute="${v}">:${String(v).padStart(2,'0')}</button>`).join('');
 document.querySelectorAll('#minuteQuick button').forEach(b=>b.onclick=()=>{minute=Number(b.dataset.minute);updateTime();buildDial()});
 buildDial();updateTime();
-document.querySelector('#saveReminder').onclick=()=>{localStorage.reminderOn=document.querySelector('#reminderOn').checked;localStorage.reminderTime=`${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`;localStorage.reminderDays=[...document.querySelectorAll('.day.active')].map(x=>x.dataset.day).join(',');localStorage.reminderTimezone=zone;alert('Настройки сохранены на этом устройстве. Для отправки Telegram-уведомлений подключите сервер бота.')};document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{const cat=cats[Number(b.dataset.cat)][0];selectedCategory=cat;activeReferences=references.filter(r=>r.category===cat);refIndex=0;showReference();document.querySelector('#training').scrollIntoView({behavior:'smooth'})});
+document.querySelector('#saveReminder').onclick=()=>{localStorage.reminderOn=document.querySelector('#reminderOn').checked;localStorage.reminderTime=`${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`;localStorage.reminderDays=[...document.querySelectorAll('.day.active')].map(x=>x.dataset.day).join(',');localStorage.reminderTimezone=zone;alert('Настройки сохранены на этом устройстве. Для отправки Telegram-уведомлений подключите сервер бота.')};function selectRefs(list,label){activeReferences=list;refIndex=0;document.querySelector('#count').textContent=`${list.length} заданий · ${label}`;showReference();document.querySelector('#training').scrollIntoView({behavior:'smooth'})}
+document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{const cat=cats[Number(b.dataset.cat)][0];selectRefs(references.filter(r=>r.category===cat),cat)});
+document.querySelectorAll('.level').forEach(b=>b.onclick=()=>{const level=b.dataset.level;selectRefs(references.filter(r=>r.level===level),level)});
+
