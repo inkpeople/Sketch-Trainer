@@ -69,18 +69,12 @@
     root.innerHTML=stages.map((s,i)=>{const tasks=taskList(i),finished=tasks.filter(t=>done(t.id)).length;return '<button class="course-card" data-stage="'+i+'"><span class="course-number">0'+(i+1)+'</span><b>'+esc(s.title)+'</b><small>'+esc(s.subtitle)+'</small><span class="course-progress">'+finished+' / '+tasks.length+' работ готово</span><span class="course-bar"><i style="width:'+(finished/tasks.length*100)+'%"></i></span></button>'}).join('');
     root.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>openStage(Number(b.dataset.stage)));
     const count=$("#count");if(count)count.textContent="9 шагов — от простых форм до фигуры человека";
-    const cats=$("#categories");if(cats){
-      cats.innerHTML=categories.map((name,i)=>'<div class="category-item"><button type="button" class="category-trigger" data-category="'+i+'" aria-expanded="false"><span class="about-number">0'+(i+1)+'</span><b>'+esc(name)+'</b><span class="category-chevron">＋</span></button><div class="category-description" id="categoryDescription_'+i+'" hidden>'+esc(categoryDescriptions[i])+'</div></div>').join('');
-      cats.querySelectorAll('[data-category]').forEach(button=>button.onclick=()=>{
-        const index=Number(button.dataset.category),description=$("#categoryDescription_"+index),willOpen=description.hidden;
-        cats.querySelectorAll('.category-description').forEach(item=>item.hidden=true);
-        cats.querySelectorAll('.category-trigger').forEach(item=>{item.setAttribute('aria-expanded','false');item.querySelector('.category-chevron').textContent='＋'});
-        if(willOpen){description.hidden=false;button.setAttribute('aria-expanded','true');button.querySelector('.category-chevron').textContent='−'}
-      });
-    }
+    const cats=$("#categories");if(cats)cats.innerHTML='<div class="category-empty">Выбери один из 9 этапов в разделе «Путь обучения» — здесь появится его описание.</div>';
   }
   function openStage(i){
     const s=stages[i],tasks=taskList(i);
+    const cats=$("#categories");
+    if(cats)cats.innerHTML='<article class="category-selected"><span class="about-number">0'+(i+1)+'</span><h3>'+esc(categories[i])+'</h3><p>'+esc(categoryDescriptions[i])+'</p></article>';
     const panel=$("#courseWorkspace");panel.hidden=false;
     panel.innerHTML='<div class="section-title"><h2>Этап '+(i+1)+'. '+esc(s.title)+'</h2><span>'+tasks.filter(t=>done(t.id)).length+'/'+tasks.length+'</span></div><p class="muted">'+esc(s.subtitle)+'</p>'+
       (s.tracks?s.tracks.map((t,j)=>'<h3 class="track-title">'+esc(t.name)+'</h3>'+t.tasks.map((n,k)=>taskCard({id:"s"+i+"t"+j+"_"+k,name:n,track:t.name})).join('')).join(''):tasks.map(taskCard).join(''))+
