@@ -1,13 +1,13 @@
 (() => {
   const stages = [
-    {title:"Геометрические формы", subtitle:"Абсолютный новичок · форма, перспектива и объём", tasks:["Кубы в разных ракурсах","Шары и сферы","Цилиндры и эллипсы","Конусы и пирамиды","Призмы и составные тела","Композиция из 3–5 геометрических тел"]},
-    {title:"Предметы и натюрморт",subtitle:"Переносим геометрию на реальные предметы",tasks:["Бутылки и простые сосуды","Вазы с разными силуэтами","Кувшины и чаши","Предметы быта","Натюрморт из двух предметов","Натюрморт из 3–5 предметов"]},
-    {title:"Гипсовые орнаменты и розетки",subtitle:"Рельеф, симметрия, ритм и светотень",tasks:["Простая гипсовая розетка","Симметричный орнамент","Лист аканта","Растительный фрагмент","Сложная розетка","Орнамент с глубоким рельефом"]},
-    {title:"Части лица",subtitle:"Изучаем конструкцию отдельных элементов",tasks:["Нос анфас и в профиль","Губы анфас и в три четверти","Глаз и глазница","Ухо с разных ракурсов","Парные элементы лица","Композиция из нескольких частей лица"]},
-    {title:"Обрубовка головы",subtitle:"Учимся видеть большие плоскости и повороты",tasks:["Обрубовка анфас","Обрубовка в профиль","Обрубовка в три четверти","Наклон головы вверх и вниз","Плоскости при боковом освещении","Обрубовка в сложном ракурсе"]},
-    {title:"Череп",subtitle:"Костная основа, пропорции и ориентиры",tasks:["Череп анфас","Череп в профиль","Череп в три четверти","Череп снизу или сверху","Череп в перспективном сокращении","Череп с передачей светотени"]},
-    {title:"Голова человека",subtitle:"От гипсовой модели к портрету",tasks:["Голова анфас","Голова в профиль","Голова в три четверти","Наклон и поворот головы","Голова с индивидуальными чертами","Портрет с цельной светотенью"]},
-    {title:"Человеческая фигура",subtitle:"Полный рост · выбери направление",tracks:[
+    {title:"Геометрические формы", subtitle:"Начинаем с простого: учимся видеть форму и объём", tasks:["Кубы в разных ракурсах","Шары и сферы","Цилиндры и эллипсы","Конусы и пирамиды","Призмы и составные тела","Композиция из 3–5 геометрических тел"]},
+    {title:"Предметы и натюрморт",subtitle:"Переходим от простых фигур к привычным предметам",tasks:["Бутылки и простые сосуды","Вазы с разными силуэтами","Кувшины и чаши","Предметы быта","Натюрморт из двух предметов","Натюрморт из 3–5 предметов"]},
+    {title:"Гипсовые орнаменты и розетки",subtitle:"Разбираемся с рельефом, симметрией и светом",tasks:["Простая гипсовая розетка","Симметричный орнамент","Лист аканта","Растительный фрагмент","Сложная розетка","Орнамент с глубоким рельефом"]},
+    {title:"Части лица",subtitle:"Учимся рисовать глаза, нос, губы и уши",tasks:["Нос анфас и в профиль","Губы анфас и в три четверти","Глаз и глазница","Ухо с разных ракурсов","Парные элементы лица","Композиция из нескольких частей лица"]},
+    {title:"Обрубовка головы",subtitle:"Разбираем голову на простые плоскости",tasks:["Обрубовка анфас","Обрубовка в профиль","Обрубовка в три четверти","Наклон головы вверх и вниз","Плоскости при боковом освещении","Обрубовка в сложном ракурсе"]},
+    {title:"Череп",subtitle:"Знакомимся со строением черепа",tasks:["Череп анфас","Череп в профиль","Череп в три четверти","Череп снизу или сверху","Череп в перспективном сокращении","Череп с передачей светотени"]},
+    {title:"Голова человека",subtitle:"Переходим к настоящей человеческой голове",tasks:["Голова анфас","Голова в профиль","Голова в три четверти","Наклон и поворот головы","Голова с индивидуальными чертами","Портрет с цельной светотенью"]},
+    {title:"Человеческая фигура",subtitle:"Учимся рисовать человека целиком. Выбери, с чего начать",tracks:[
       {name:"Мужская фигура в одежде",tasks:["Стоячая поза","Сидячая поза","Движение и шаг","Сложный ракурс и складки"]},
       {name:"Женская фигура в одежде",tasks:["Стоячая поза","Сидячая поза","Движение и шаг","Сложный ракурс и складки"]},
       {name:"Мужская анатомическая фигура",tasks:["Пропорции и костные ориентиры","Основные мышечные массы по скульптурной модели","Поворот корпуса и конечностей","Цельная фигура в сложной позе"]},
@@ -42,10 +42,10 @@
   function taskList(i){const s=stages[i];return s.tracks?s.tracks.flatMap((t,j)=>t.tasks.map((name,k)=>({id:"s"+i+"t"+j+"_"+k,name,track:t.name}))):s.tasks.map((name,k)=>({id:"s"+i+"_"+k,name}))}
   function renderStages(){
     const root=$("#levels");if(!root)return;
-    root.innerHTML=stages.map((s,i)=>{const tasks=taskList(i),finished=tasks.filter(t=>done(t.id)).length,locked=!unlocked(i);return '<button class="course-card '+(locked?'locked':'')+'" data-stage="'+i+'" '+(locked?'disabled':'')+'><span class="course-number">0'+(i+1)+'</span><b>'+esc(s.title)+'</b><small>'+esc(s.subtitle)+'</small><span class="course-progress">'+(locked?'🔒 Сначала заверши предыдущий этап':finished+' / '+tasks.length+' работ выполнено')+'</span><span class="course-bar"><i style="width:'+(finished/tasks.length*100)+'%"></i></span></button>'}).join('');
+    root.innerHTML=stages.map((s,i)=>{const tasks=taskList(i),finished=tasks.filter(t=>done(t.id)).length,locked=!unlocked(i);return '<button class="course-card '+(locked?'locked':'')+'" data-stage="'+i+'" '+(locked?'disabled':'')+'><span class="course-number">0'+(i+1)+'</span><b>'+esc(s.title)+'</b><small>'+esc(s.subtitle)+'</small><span class="course-progress">'+(locked?'🔒 Сначала закончи предыдущий этап':finished+' / '+tasks.length+' работ готово')+'</span><span class="course-bar"><i style="width:'+(finished/tasks.length*100)+'%"></i></span></button>'}).join('');
     root.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>openStage(Number(b.dataset.stage)));
-    const count=$("#count");if(count)count.textContent="8 последовательных этапов";
-    const cats=$("#categories");if(cats)cats.innerHTML=categories.map((c,i)=>'<button class="cat" data-upload-category="'+i+'"><b>'+esc(c)+'</b><small>Добавить и проверить референс</small></button>').join('');
+    const count=$("#count");if(count)count.textContent="8 шагов — от простых форм до фигуры человека";
+    const cats=$("#categories");if(cats)cats.innerHTML=categories.map((c,i)=>'<button class="cat" data-upload-category="'+i+'"><b>'+esc(c)+'</b><small>Добавить свою фотографию</small></button>').join('');
     cats?.querySelectorAll('[data-upload-category]').forEach(b=>{b.onclick=()=>{const sel=$("#coursePhotoCategory");if(sel)sel.value=b.dataset.uploadCategory;$("#courseUploadPanel")?.scrollIntoView({behavior:"smooth"})}});
   }
   function openStage(i){
@@ -53,18 +53,18 @@
     const panel=$("#courseWorkspace");panel.hidden=false;
     panel.innerHTML='<div class="section-title"><h2>Этап '+(i+1)+'. '+esc(s.title)+'</h2><span>'+tasks.filter(t=>done(t.id)).length+'/'+tasks.length+'</span></div><p class="muted">'+esc(s.subtitle)+'</p>'+
       (s.tracks?s.tracks.map((t,j)=>'<h3 class="track-title">'+esc(t.name)+'</h3>'+t.tasks.map((n,k)=>taskCard({id:"s"+i+"t"+j+"_"+k,name:n,track:t.name})).join('')).join(''):tasks.map(taskCard).join(''))+
-      '<div class="course-foot">'+(stageDone(i)?'<b class="success">Этап завершён. Следующий этап открыт.</b>':'<b>Чтобы открыть следующий этап, загрузи рисунок для каждого задания.</b>')+'</div>';
+      '<div class="course-foot">'+(stageDone(i)?'<b class="success">Отличная работа! Этот этап пройден. Можно двигаться дальше.</b>':'<b>Загрузи рисунок к каждому заданию — и откроется следующий этап.</b>')+'</div>';
     panel.querySelectorAll('[data-submit]').forEach(b=>b.onclick=()=>{$("#workFile_"+b.dataset.submit).click()});
     panel.querySelectorAll('[data-work-file]').forEach(input=>input.onchange=()=>submitWork(input.dataset.workFile,input.files[0],i));
     panel.scrollIntoView({behavior:"smooth"});
   }
-  function taskCard(t){return '<article class="task-card"><div><b>'+esc(t.name)+'</b>'+(t.track?'<small>'+esc(t.track)+'</small>':'')+'<span class="task-status '+(done(t.id)?'success':'')+'">'+(done(t.id)?'✓ Работа загружена':'Ожидает рисунок')+'</span></div><input hidden type="file" id="workFile_'+t.id+'" data-work-file="'+t.id+'" accept="image/*"><button class="secondary" data-submit="'+t.id+'">'+(done(t.id)?'Заменить работу':'Загрузить рисунок')+'</button></article>'}
+  function taskCard(t){return '<article class="task-card"><div><b>'+esc(t.name)+'</b>'+(t.track?'<small>'+esc(t.track)+'</small>':'')+'<span class="task-status '+(done(t.id)?'success':'')+'">'+(done(t.id)?'✓ Рисунок добавлен':'Ждёт твоего рисунка')+'</span></div><input hidden type="file" id="workFile_'+t.id+'" data-work-file="'+t.id+'" accept="image/*"><button class="secondary" data-submit="'+t.id+'">'+(done(t.id)?'Заменить рисунок':'Добавить рисунок')+'</button></article>'}
   function submitWork(id,file,stage){
     if(!file)return;
-    if(!file.type.startsWith("image/")){alert("Нужен файл изображения.");return}
+    if(!file.type.startsWith("image/")){alert("Выбери фотографию или изображение.");return}
     const record={taskId:id,name:file.name,blob:file,createdAt:Date.now()};
     const finish=()=>{progress[id]=true;save();openStage(stage);renderStages()};
-    if(db){const tx=db.transaction("works","readwrite");tx.objectStore("works").add(record);tx.oncomplete=finish;tx.onerror=()=>alert("Не удалось сохранить рисунок. Попробуй ещё раз.")}else{progress[id]=true;save();openStage(stage);renderStages()}
+    if(db){const tx=db.transaction("works","readwrite");tx.objectStore("works").add(record);tx.oncomplete=finish;tx.onerror=()=>alert("Не получилось сохранить рисунок. Попробуй ещё раз.")}else{progress[id]=true;save();openStage(stage);renderStages()}
   }
   function suggestedStage(filename){
     const f=filename.toLowerCase();
@@ -73,15 +73,15 @@
   }
   function showAnalysis(file){
     const out=$("#courseAnalysis");if(!out)return;
-    if(!file||!file.type.startsWith("image/")){out.innerHTML='<b class="warning">Файл не распознан как изображение.</b>';return}
+    if(!file||!file.type.startsWith("image/")){out.innerHTML='<b class="warning">Кажется, это не изображение. Выбери фотографию.</b>';return}
     const guess=suggestedStage(file.name);
     const reader=new FileReader();
     reader.onload=e=>{const img=new Image();img.onload=()=>{
       const quality=img.width>=500&&img.height>=500;
-      out.innerHTML='<div class="analysis-result"><b>Предварительная проверка</b><p>Файл: '+esc(file.name)+'</p><p>Размер: '+img.width+' × '+img.height+' px · '+(quality?'разрешение подходит для просмотра':'маленькое разрешение — лучше выбрать более чёткое фото')+'</p>'+
-      (guess>=0?'<p class="success">Возможная категория по названию файла: этап '+(guess+1)+' — '+esc(categories[guess])+'</p>':'<p class="warning">По названию файла категорию определить не удалось.</p>')+
-      '<p class="hint">Это не распознавание содержимого: приложение пока проверяет формат, размер и слова в имени файла. Подтверди категорию вручную после просмотра.</p><img class="analysis-preview" src="'+e.target.result+'" alt="Предпросмотр"><label>Выбери этап вручную</label><select id="confirmedCategory" class="upload-select">'+categories.map((c,i)=>'<option value="'+i+'" '+(i===guess?'selected':'')+'>Этап '+(i+1)+' · '+esc(c)+'</option>').join('')+'<option value="none">Не подходит ни к одному этапу</option></select><button id="saveCourseReference" class="primary full">Сохранить референс в выбранной категории</button></div>';
-      $("#saveCourseReference").onclick=()=>{const value=$("#confirmedCategory").value;if(value==="none"){out.innerHTML='<b class="warning">Референс отклонён.</b><p>Он не будет добавлен в учебный каталог.</p>';return}const cat=Number(value);if(libraryDB){const tx=libraryDB.transaction("photos","readwrite");tx.objectStore("photos").add({title:file.name.replace(/\\.[^.]+$/,""),category:categories[cat],blob:file,createdAt:Date.now()});tx.oncomplete=()=>{out.insertAdjacentHTML("beforeend",'<p class="success">Референс сохранён в личной библиотеке в категории «'+esc(categories[cat])+'». Обнови страницу, чтобы он появился в тренировке.</p>')}}else out.insertAdjacentHTML("beforeend",'<p class="warning">Личная библиотека ещё загружается. Попробуй снова.</p>')};
+      out.innerHTML='<div class="analysis-result"><b>Посмотрим, куда подойдёт эта фотография</b><p>Файл: '+esc(file.name)+'</p><p>Размер: '+img.width+' × '+img.height+' px · '+(quality?'фотографию можно рассмотреть':'фото небольшое. Лучше выбрать вариант почётче')+'</p>'+
+      (guess>=0?'<p class="success">По названию файла похоже на этап '+(guess+1)+' — '+esc(categories[guess])+'</p>':'<p class="warning">По имени файла пока не получается понять, что на фото.</p>')+
+      '<p class="hint">Пока приложение не умеет само определять, что именно изображено. Оно проверяет размер и имя файла. Посмотри на фото и выбери подходящий раздел.</p><img class="analysis-preview" src="'+e.target.result+'" alt="Предпросмотр"><label>Куда, по-твоему, подходит эта фотография?</label><select id="confirmedCategory" class="upload-select">'+categories.map((c,i)=>'<option value="'+i+'" '+(i===guess?'selected':'')+'>Этап '+(i+1)+' · '+esc(c)+'</option>').join('')+'<option value="none">Не подходит ни к одному разделу</option></select><button id="saveCourseReference" class="primary full">Добавить фотографию в этот раздел</button></div>';
+      $("#saveCourseReference").onclick=()=>{const value=$("#confirmedCategory").value;if(value==="none"){out.innerHTML='<b class="warning">Эта фотография пока не подойдёт.</b><p>Не будем добавлять её в упражнения.</p>';return}const cat=Number(value);if(libraryDB){const tx=libraryDB.transaction("photos","readwrite");tx.objectStore("photos").add({title:file.name.replace(/\\.[^.]+$/,""),category:categories[cat],blob:file,createdAt:Date.now()});tx.oncomplete=()=>{out.insertAdjacentHTML("beforeend",'<p class="success">Готово! Фотография добавлена в раздел «'+esc(categories[cat])+'». Обнови страницу, чтобы он появился в тренировке.</p>')}}else out.insertAdjacentHTML("beforeend",'<p class="warning">Библиотека ещё загружается. Подожди немного и попробуй снова.</p>')};
     };img.src=e.target.result};
     reader.readAsDataURL(file);
   }
@@ -93,7 +93,7 @@
     const path=$("#levels")?.parentElement;
     if(path&&!$("#courseWorkspace")){const panel=document.createElement("section");panel.id="courseWorkspace";panel.className="course-workspace";panel.hidden=true;path.insertAdjacentElement("afterend",panel)}
     const upload=document.createElement("section");upload.id="courseUploadPanel";upload.className="upload-panel";
-    upload.innerHTML='<div class="section-title"><h2>Проверка своего референса</h2><span>Загрузить фото</span></div><p class="muted">Добавь фотографию. Приложение проверит формат и качество, предложит категорию по названию файла и попросит подтвердить её.</p><label class="upload-label" for="coursePhotoInput">＋ Выбрать фотографию</label><input id="coursePhotoInput" type="file" accept="image/*" hidden><label class="upload-caption" for="coursePhotoCategory">Категория, если хочешь выбрать заранее</label><select id="coursePhotoCategory" class="upload-select"></select><div id="courseAnalysis" class="upload-status">После выбора появится предварительная проверка и предпросмотр.</div>';
+    upload.innerHTML='<div class="section-title"><h2>Добавь свою фотографию</h2><span>Загрузить фото</span></div><p class="muted">Нашёл интересную картинку для зарисовки? Загрузи её сюда. Мы поможем выбрать подходящий раздел.</p><label class="upload-label" for="coursePhotoInput">＋ Добавить фотографию</label><input id="coursePhotoInput" type="file" accept="image/*" hidden><label class="upload-caption" for="coursePhotoCategory">Если уже знаешь, к какому разделу она относится</label><select id="coursePhotoCategory" class="upload-select"></select><div id="courseAnalysis" class="upload-status">Выбери фото — посмотрим его вместе.</div>';
     const old=$("#categories")?.parentElement;if(old&&!$("#courseUploadPanel"))old.insertAdjacentElement("afterend",upload);
     setupUpload();renderStages();
   }
