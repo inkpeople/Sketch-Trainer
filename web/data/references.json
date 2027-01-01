@@ -1,0 +1,10 @@
+[
+  {"id":"geo-001","level":"Новичок","category":"Геометрия","title":"Круги и эллипсы","image":"","source":"","author":"","license":"","duration":30},
+  {"id":"geo-002","level":"Новичок","category":"Геометрия","title":"Куб и цилиндр","image":"","source":"","author":"","license":"","duration":60},
+  {"id":"orn-001","level":"Новичок","category":"Орнаменты и розетки","title":"Гипсовая розетка — простая","image":"","source":"","author":"","license":"","duration":180},
+  {"id":"still-001","level":"Начинающий","category":"Предметы и натюрморт","title":"Кувшин","image":"","source":"","author":"","license":"","duration":180},
+  {"id":"still-002","level":"Начинающий","category":"Предметы и натюрморт","title":"Ваза и драпировка","image":"","source":"","author":"","license":"","duration":300},
+  {"id":"pers-001","level":"Средний","category":"Перспектива и объём","title":"Архитектурный фрагмент","image":"","source":"","author":"","license":"","duration":300},
+  {"id":"anat-001","level":"Продвинутый","category":"Анатомия","title":"Кисть и стопа","image":"","source":"","author":"","license":"","duration":600},
+  {"id":"fig-001","level":"PRO","category":"Фигура человека","title":"Академическая поза взрослой модели","image":"","source":"","author":"","license":"","duration":1200}
+]
