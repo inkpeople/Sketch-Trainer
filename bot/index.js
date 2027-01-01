@@ -1,26 +1,119 @@
 import 'dotenv/config';
 import TelegramBot from 'node-telegram-bot-api';
+import express from 'express';
+import crypto from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
 
-const { BOT_TOKEN, WEBAPP_URL } = process.env;
-if (!BOT_TOKEN || !WEBAPP_URL) {
-  throw new Error('Set BOT_TOKEN and WEBAPP_URL in environment');
+const { BOT_TOKEN, WEBAPP_URL, API_PUBLIC_URL, PORT = 3000, DATA_DIR = './data' } = process.env;
+if (!BOT_TOKEN || !WEBAPP_URL || !API_PUBLIC_URL) {
+  throw new Error('Set BOT_TOKEN, WEBAPP_URL and API_PUBLIC_URL in environment');
 }
 
 const bot = new TelegramBot(BOT_TOKEN, { polling: true });
-
-bot.onText(/\/start/, async (msg) => {
-  const chatId = msg.chat.id;
-  await bot.sendMessage(
-    chatId,
-    '🎨 Добро пожаловать в Sketch Trainer! Открывай тренировку и развивай рисунок шаг за шагом.',
-    {
-      reply_markup: {
-        keyboard: [[{ text: 'Открыть Sketch Trainer', web_app: { url: WEBAPP_URL } }]],
-        resize_keyboard: true
-      }
-    }
-  );
+const app = express();
+app.use(express.json({ limit: '32kb' }));
+const dbFile = path.join(DATA_DIR, 'users.json');
+let users = {};
+await fs.mkdir(DATA_DIR, { recursive: true });
+try { users = JSON.parse(await fs.readFile(dbFile, 'utf8')); } catch {}
+let saveQueue = Promise.resolve();
+function saveUsers() {
+  saveQueue = saveQueue.then(() => fs.writeFile(dbFile, JSON.stringify(users, null, 2)));
+  return saveQueue;
+}
+function verifyInitData(initData) {
+  if (!initData) return null;
+  const params = new URLSearchParams(initData);
+  const hash = params.get('hash');
+  if (!hash) return null;
+  params.delete('hash');
+  const dataCheckString = [...params.entries()].sort(([a],[b]) => a.localeCompare(b)).map(([k,v]) => `${k}=${v}`).join('\n');
+  const secret = crypto.createHmac('sha256', 'WebAppData').update(BOT_TOKEN).digest();
+  const expected = crypto.createHmac('sha256', secret).update(dataCheckString).digest('hex');
+  if (!crypto.timingSafeEqual(Buffer.from(hash), Buffer.from(expected))) return null;
+  const authDate = Number(params.get('auth_date') || 0);
+  if (!authDate || Date.now()/1000 - authDate > 86400) return null;
+  try { return JSON.parse(params.get('user') || 'null'); } catch { return null; }
+}
+function auth(req,res,next) {
+  const user = verifyInitData(req.get('X-Telegram-Init-Data'));
+  if (!user?.id) return res.status(401).json({ error: 'Открой приложение через Telegram-бота.' });
+  req.tgUser = user;
+  next();
+}
+function dateKey(timeZone, date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone, year:'numeric', month:'2-digit', day:'2-digit' }).formatToParts(date);
+  const p = Object.fromEntries(parts.map(x => [x.type,x.value]));
+  return `${p.year}-${p.month}-${p.day}`;
+}
+function weekday(timeZone) {
+  const day = new Intl.DateTimeFormat('en-US', { timeZone, weekday:'short' }).format(new Date());
+  return ({Mon:0,Tue:1,Wed:2,Thu:3,Fri:4,Sat:5,Sun:6})[day];
+}
+function localTime(timeZone) {
+  return new Intl.DateTimeFormat('en-GB', { timeZone, hour:'2-digit', minute:'2-digit', hourCycle:'h23' }).format(new Date());
+}
+app.get('/health', (_req,res) => res.json({ ok:true }));
+app.post('/api/init', auth, async (req,res) => {
+  const id = String(req.tgUser.id);
+  users[id] ||= { chatId:req.tgUser.id, times:['19:00'], days:[0,1,2,3,4], enabled:false, streak:0, lastPracticeDate:'', sent:{} };
+  users[id].chatId = req.tgUser.id;
+  users[id].username = req.tgUser.username || '';
+  await saveUsers();
+  res.json({ ok:true });
 });
+app.post('/api/activity', auth, async (req,res) => {
+  const id=String(req.tgUser.id), user=users[id];
+  if (!user) return res.status(404).json({error:'Сначала открой настройки напоминаний.'});
+  const today=dateKey(user.timeZone || 'UTC');
+  if (user.lastPracticeDate !== today) {
+    const yesterday=dateKey(user.timeZone || 'UTC',new Date(Date.now()-86400000));
+    user.streak=user.lastPracticeDate===yesterday?(user.streak||0)+1:1;
+    user.lastPracticeDate=today;
+  }
+  await saveUsers();
+  res.json({ok:true,streak:user.streak});
+});
+app.post('/api/settings', auth, async (req,res) => {
+  const id=String(req.tgUser.id), user=users[id];
+  if (!user) return res.status(404).json({error:'Сначала открой приложение заново.'});
+  const { enabled, times, days, timeZone }=req.body || {};
+  if (!Array.isArray(times)||!times.every(t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t))||!Array.isArray(days)||!days.every(d=>Number.isInteger(d)&&d>=0&&d<=6)||typeof timeZone!=='string') return res.status(400).json({error:'Проверь время, дни и часовой пояс.'});
+  user.enabled=!!enabled;user.times=[...new Set(times)].slice(0,8);user.days=[...new Set(days)];user.timeZone=timeZone;
+  await saveUsers();
+  res.json({ok:true});
+});
+app.listen(PORT, () => console.log(`Sketch Trainer API listening on ${PORT}`));
 
-bot.on('polling_error', (error) => console.error('Telegram polling error:', error.message));
-console.log('Sketch Trainer bot is running');
+bot.onText(/\\/start/, async (msg) => {
+  const chatId=msg.chat.id;
+  const url = `${WEBAPP_URL}${WEBAPP_URL.includes('?')?'&':'?'}api=${encodeURIComponent(API_PUBLIC_URL)}`;
+  await bot.sendMessage(chatId,'🎨 Добро пожаловать в Sketch Trainer! Открывай приложение, включай напоминания — бот предупредит, если за день не будет практики.',{
+    reply_markup:{keyboard:[[{text:'Открыть Sketch Trainer',web_app:{url}}]],resize_keyboard:true}
+  });
+});
+bot.on('polling_error', error => console.error('Telegram polling error:',error.message));
+
+async function sendDueReminders() {
+  const now=new Date();
+  for (const [id,user] of Object.entries(users)) {
+    if (!user.enabled || !user.chatId || !user.times?.length) continue;
+    try {
+      const today=dateKey(user.timeZone || 'UTC',now);
+      if (user.lastPracticeDate===today) continue;
+      if (!user.days?.includes(weekday(user.timeZone || 'UTC'))) continue;
+      const time=localTime(user.timeZone || 'UTC');
+      if (!user.times.includes(time)) continue;
+      const key=today+'_'+time;
+      if (user.sent?.[key]) continue;
+      await bot.sendMessage(user.chatId,'✏️ Сегодня ты ещё не заходил в Sketch Trainer. Зайди и выполни хотя бы одну практику, чтобы сохранить серию из '+(user.streak||0)+' '+((user.streak||0)===1?'дня':'дней')+'.');
+      user.sent ||= {};user.sent[key]=true;
+      const keys=Object.keys(user.sent);
+      for(const old of keys.slice(0,-14)) delete user.sent[old];
+    } catch(error) { console.error('Reminder failed for',id,error.message); }
+  }
+  await saveUsers();
+}
+setInterval(sendDueReminders,15000);
+console.log('Sketch Trainer bot and reminder scheduler are running');
