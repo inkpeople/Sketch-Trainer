@@ -66,8 +66,8 @@ app.post('/api/init', auth, async (req,res) => {
   res.json({ ok:true });
 });
 app.post('/api/activity', auth, async (req,res) => {
-  const id=String(req.tgUser.id), user=users[id];
-  if (!user) return res.status(404).json({error:'Сначала открой настройки напоминаний.'});
+  const id=String(req.tgUser.id), user=users[id] ||= { chatId:req.tgUser.id, times:['19:00'], days:[0,1,2,3,4], enabled:false, streak:0, lastPracticeDate:'', sent:{} };
+  user.chatId=req.tgUser.id;
   const today=dateKey(user.timeZone || 'UTC');
   if (user.lastPracticeDate !== today) {
     const yesterday=dateKey(user.timeZone || 'UTC',new Date(Date.now()-86400000));
@@ -78,8 +78,8 @@ app.post('/api/activity', auth, async (req,res) => {
   res.json({ok:true,streak:user.streak});
 });
 app.post('/api/settings', auth, async (req,res) => {
-  const id=String(req.tgUser.id), user=users[id];
-  if (!user) return res.status(404).json({error:'Сначала открой приложение заново.'});
+  const id=String(req.tgUser.id), user=users[id] ||= { chatId:req.tgUser.id, times:['19:00'], days:[0,1,2,3,4], enabled:false, streak:0, lastPracticeDate:'', sent:{} };
+  user.chatId=req.tgUser.id;
   const { enabled, times, days, timeZone }=req.body || {};
   if (!Array.isArray(times)||!times.every(t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t))||!Array.isArray(days)||!days.every(d=>Number.isInteger(d)&&d>=0&&d<=6)||typeof timeZone!=='string') return res.status(400).json({error:'Проверь время, дни и часовой пояс.'});
   user.enabled=!!enabled;user.times=[...new Set(times)].slice(0,8);user.days=[...new Set(days)];user.timeZone=timeZone;
@@ -88,7 +88,7 @@ app.post('/api/settings', auth, async (req,res) => {
 });
 app.listen(PORT, () => console.log(`Sketch Trainer API listening on ${PORT}`));
 
-bot.onText(/\\/start/, async (msg) => {
+bot.onText(new RegExp('^/start'), async (msg) => {
   const chatId=msg.chat.id;
   const url = `${WEBAPP_URL}${WEBAPP_URL.includes('?')?'&':'?'}api=${encodeURIComponent(API_PUBLIC_URL)}`;
   await bot.sendMessage(chatId,'🎨 Добро пожаловать в Sketch Trainer! Открывай приложение, включай напоминания — бот предупредит, если за день не будет практики.',{
