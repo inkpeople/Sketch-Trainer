@@ -15,6 +15,16 @@
     ]}
   ];
   const categories=["Геометрические формы","Предметы и натюрморт","Гипсовые орнаменты и розетки","Части лица","Обрубовка головы","Череп","Голова человека","Человеческая фигура"];
+  const categoryDescriptions=[
+    "Начнём с основ: кубы, шары, цилиндры, конусы и другие простые тела. Научимся строить их в перспективе, понимать объём, пропорции и расположение в пространстве.",
+    "Перейдём к знакомым предметам — бутылкам, вазам, чашам и кувшинам. Разберём силуэт, пропорции, эллипсы и научимся собирать предметы в цельный натюрморт.",
+    "Познакомимся с гипсовыми розетками и орнаментами. Будем разбирать симметрию, ритм, выступающие и углублённые части рельефа, а также передавать объём светом и тенью.",
+    "Отдельно изучим нос, губы, глаза и уши. Разберём их строение, пропорции и объём, чтобы потом уверенно собирать из этих частей цельную голову.",
+    "Научимся видеть голову как набор крупных плоскостей. Это поможет понимать её поворот, наклон, освещение и правильно передавать объём без мелких деталей.",
+    "Разберём череп как основу строения головы: основные пропорции, костные ориентиры и форму с разных ракурсов. Это даст опору для дальнейшего портретного рисунка.",
+    "Перейдём к человеческой голове и портрету. Поработаем с пропорциями, поворотами, наклонами и индивидуальными чертами, а затем соберём всё в цельный рисунок со светотенью.",
+    "Научимся рисовать фигуру целиком: понимать пропорции, равновесие, движение и положение частей тела. Можно изучать фигуру в одежде или по академическим анатомическим моделям."
+  ];
   const hints=[
     ["куб","шар","сфера","цилиндр","конус","пирамида","призма","геометр"],
     ["ваза","бутыл","кувшин","чаш","стакан","натюрморт","предмет"],
@@ -45,8 +55,7 @@
     root.innerHTML=stages.map((s,i)=>{const tasks=taskList(i),finished=tasks.filter(t=>done(t.id)).length,locked=!unlocked(i);return '<button class="course-card '+(locked?'locked':'')+'" data-stage="'+i+'" '+(locked?'disabled':'')+'><span class="course-number">0'+(i+1)+'</span><b>'+esc(s.title)+'</b><small>'+esc(s.subtitle)+'</small><span class="course-progress">'+(locked?'🔒 Сначала закончи предыдущий этап':finished+' / '+tasks.length+' работ готово')+'</span><span class="course-bar"><i style="width:'+(finished/tasks.length*100)+'%"></i></span></button>'}).join('');
     root.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>openStage(Number(b.dataset.stage)));
     const count=$("#count");if(count)count.textContent="8 шагов — от простых форм до фигуры человека";
-    const cats=$("#categories");if(cats)cats.innerHTML=categories.map((c,i)=>'<button class="cat" data-upload-category="'+i+'"><b>'+esc(c)+'</b><small>Добавить свою фотографию</small></button>').join('');
-    cats?.querySelectorAll('[data-upload-category]').forEach(b=>{b.onclick=()=>{const sel=$("#coursePhotoCategory");if(sel)sel.value=b.dataset.uploadCategory;$("#courseUploadPanel")?.scrollIntoView({behavior:"smooth"})}});
+    const cats=$("#categories");if(cats)cats.innerHTML=categories.map((name,i)=>'<article class="cat"><span class="about-number">0'+(i+1)+'</span><b>'+esc(name)+'</b><p>'+esc(categoryDescriptions[i])+'</p></article>').join('');
   }
   function openStage(i){
     const s=stages[i],tasks=taskList(i);
