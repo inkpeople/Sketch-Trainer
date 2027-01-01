@@ -4,9 +4,7 @@ const apiHeaders={'Content-Type':'application/json','X-Telegram-Init-Data':tg?.i
 async function apiPost(path,data={}){if(!apiBase||!tg?.initData)return null;const response=await fetch(apiBase.replace(/\/$/,'')+path,{method:'POST',headers:apiHeaders,body:JSON.stringify(data)});if(!response.ok)throw new Error((await response.json().catch(()=>({}))).error||'Ошибка сервера');return response.json()}
 if(apiBase&&tg?.initData)apiPost('/api/init').catch(error=>console.warn('Sketch Trainer API:',error.message));
 const levels=['Новичок','Начинающий','Средний','Продвинутый','PRO','Академическая фигура','PRO — композиция'];
-const cats=[['Геометрические формы','Кубы, цилиндры, конусы и перспектива'],['Предметы и натюрморт','Простые предметы и постановки'],['Гипсовые орнаменты и розетки','Симметрия, ритм и рельеф'],['Гипсовые части тела','Кисти, стопы и фрагменты'],['Гипсовые головы','Плоскости и пропорции головы'],['Портреты','Оси, ракурс и светотень'],['Фигура в одежде','Силуэт, поза и складки'],['Динамическая поза','Линия действия и баланс'],['Академические композиции','Сложные постановки и планы']];
-document.querySelector('#levels').innerHTML=levels.map((x,i)=>'<button class="level" data-level="'+x+'"><b>0'+(i+1)+'</b><span>'+x+'</span><small>Открыть ↗</small></button>').join('');
-document.querySelector('#categories').innerHTML=cats.map((x,i)=>'<button class="cat" data-cat="'+i+'"><b>'+x[0]+'</b><small>'+x[1]+'</small></button>').join('');
+const cats=[['Геометрические формы','Кубы, цилиндры, конусы и перспектива'],['Предметы и натюрморт','Предметы, пропорции и постановка'],['Архитектура и городская среда','Перспектива зданий, улиц и интерьеров'],['Гипсовые орнаменты и розетки','Симметрия, ритм и рельеф'],['Части лица','Глаза, нос, губы и уши'],['Обрубовка головы','Плоскости, ракурс и объём'],['Череп','Пропорции и костные ориентиры'],['Голова человека','Портрет, поворот и светотень'],['Человеческая фигура','Поза, пропорции и движение']];
 let references=[],activeReferences=[],refIndex=0,seconds=180,remaining=180,running=false,interval=null,mirror=false;
 const visual=document.querySelector('#visual'),clock=document.querySelector('#clock');
 const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
@@ -24,8 +22,8 @@ function selectRefs(list,label){activeReferences=list;refIndex=0;document.queryS
 async function loadReferences(){try{const res=await fetch('./data/references.json?v=20270101-clean');if(!res.ok)throw Error(res.status);references=await res.json();activeReferences=references;document.querySelector('#count').textContent=references.length+' референсов';renderReference()}catch(e){document.querySelector('#count').textContent='Каталог недоступен';visual.innerHTML='<div class="image-error">Не удалось загрузить каталог. Обнови страницу.</div>'}}
 function start(){if(running)return;running=true;document.querySelector('#pauseBtn').textContent='Пауза';interval=setInterval(()=>{if(remaining>0){remaining--;draw()}else{clearInterval(interval);interval=null;running=false;localStorage.sessions=Number(localStorage.sessions||0)+1;localStorage.minutes=Number(localStorage.minutes||0)+Math.max(1,Math.round(seconds/60));
  const today=localDateKey(),last=localStorage.lastSessionDate||'';
- if(last!==today){const yesterday=localDateKey(new Date(Date.now()-86400000));localStorage.streak=last===yesterday?Number(localStorage.streak||0)+1:1;localStorage.lastSessionDate=today}
- document.querySelector('#sessions').textContent=localStorage.sessions;document.querySelector('#minutes').textContent=localStorage.minutes;document.querySelector('#streak').textContent=localStorage.streak||0;refreshStreakWarning();document.querySelector('#pauseBtn').textContent='Продолжить';refIndex=(refIndex+1)%activeReferences.length;renderReference();apiPost('/api/activity').catch(error=>console.warn('Не удалось синхронизировать тренировку:',error.message));alert('Тренировка завершена! Результат добавлен в прогресс.')}} ,1000)}
+ if(last!==today){const yesterday=previousLocalDateKey(today);localStorage.streak=last===yesterday?Number(localStorage.streak||0)+1:1;localStorage.lastSessionDate=today}
+ document.querySelector('#sessions').textContent=localStorage.sessions;document.querySelector('#minutes').textContent=localStorage.minutes;document.querySelector('#streak').textContent=localStorage.streak||0;refreshStreakWarning();document.querySelector('#pauseBtn').textContent='Продолжить';refIndex=(refIndex+1)%activeReferences.length;renderReference();recordCompletedSession(seconds);apiPost('/api/activity').then(data=>{if(data?.streak!=null){localStorage.streak=String(data.streak);document.querySelector('#streak').textContent=data.streak}}).catch(error=>console.warn('Не удалось синхронизировать тренировку:',error.message));alert('Тренировка завершена! Результат добавлен в прогресс.')}} ,1000)}
 function next(){if(!activeReferences.length)return;refIndex=(refIndex+1)%activeReferences.length;renderReference();if(running){clearInterval(interval);interval=null;running=false;start()}}
 loadReferences();
 document.querySelector('#startBtn').onclick=()=>{document.querySelector('#training').scrollIntoView({behavior:'smooth'});start()};
@@ -36,8 +34,6 @@ document.querySelectorAll('.duration').forEach(b=>b.onclick=()=>{seconds=Number(
 document.querySelector('#shuffleBtn').onclick=()=>{activeReferences=[...activeReferences].sort(()=>Math.random()-.5);refIndex=0;renderReference()};
 document.querySelector('#mirrorBtn').onclick=()=>{mirror=!mirror;visual.classList.toggle('mirrored',mirror)};
 if(localStorage.progressVersion!=='2'){localStorage.sessions='0';localStorage.minutes='0';localStorage.removeItem('lastSessionDate');localStorage.progressVersion='2'}document.querySelector('#sessions').textContent=localStorage.sessions||0;document.querySelector('#minutes').textContent=localStorage.minutes||0;document.querySelector('#streak').textContent=localStorage.streak||0;draw();
-document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{const name=cats[Number(b.dataset.cat)][0];selectRefs(references.filter(r=>r.category===name),name)});
-document.querySelectorAll('.level').forEach(b=>b.onclick=()=>{const name=b.dataset.level;selectRefs(references.filter(r=>r.level===name||((name==='PRO — композиция')&&r.level==='PRO')),name)});
 const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'Локальное время';const offsetFmt=new Intl.DateTimeFormat('ru-RU',{timeZone:zone,timeZoneName:'longOffset'});const offset=offsetFmt.formatToParts(new Date()).find(p=>p.type==='timeZoneName')?.value||'';document.querySelector('#timezoneName').textContent=zone.replaceAll('_',' ');document.querySelector('#timezoneOffset').textContent=offset+' · автоматически с телефона';
 document.querySelector('#reminderOn').checked=localStorage.reminderOn==='true';
 let reminderTimes=JSON.parse(localStorage.reminderTimes||'null');
@@ -74,6 +70,12 @@ document.querySelector('#saveReminder').onclick=async()=>{
 function localDateKey(date=new Date()){
  return new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
 }
+function previousLocalDateKey(key){const [y,m,d]=key.split('-').map(Number);return new Date(Date.UTC(y,m-1,d-1)).toISOString().slice(0,10)}
+function recordCompletedSession(duration){
+ const history=JSON.parse(localStorage.trainingHistory||'[]');
+ history.unshift({date:new Date().toISOString(),category:document.querySelector('#categoryLabel').textContent,duration:Math.max(1,Math.round(duration/60))});
+ localStorage.trainingHistory=JSON.stringify(history.slice(0,100));renderTrainingHistory();
+}
 function refreshStreakWarning(){
  const today=localDateKey(),last=localStorage.lastSessionDate||'',streak=Number(localStorage.streak||0);
  let banner=document.querySelector('#streakWarning');
@@ -83,16 +85,26 @@ function refreshStreakWarning(){
  }else{banner.hidden=true}
 }
 refreshStreakWarning();
+function renderTrainingHistory(){
+ let panel=document.querySelector('#trainingHistory');
+ if(!panel){panel=document.createElement('section');panel.id='trainingHistory';panel.className='training-history';document.querySelector('.stats').parentElement.insertAdjacentElement('afterend',panel)}
+ const history=JSON.parse(localStorage.trainingHistory||'[]');
+ const achievements=[{label:'Первая практика',ok:history.length>=1},{label:'5 тренировок',ok:history.length>=5},{label:'10 тренировок',ok:history.length>=10},{label:'60 минут практики',ok:Number(localStorage.minutes||0)>=60},{label:'Серия 3 дня',ok:Number(localStorage.streak||0)>=3}];
+ panel.innerHTML='<div class="section-title"><h2>История и достижения</h2><span>'+history.length+' записей</span></div><div class="achievement-list">'+achievements.map(x=>'<span class="achievement '+(x.ok?'earned':'')+'">'+(x.ok?'✓ ':'○ ')+x.label+'</span>').join('')+'</div><div class="history-list">'+(history.length?history.slice(0,7).map(x=>'<div class="history-item"><b>'+escapeText(x.category)+'</b><span>'+new Date(x.date).toLocaleString('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+x.duration+' мин</span></div>').join(''):'<p class="muted">Завершённые тренировки появятся здесь.</p>')+'</div>';
+}
+renderTrainingHistory();
 // ── Personal reference library (IndexedDB; files stay on this device) ──
 const curriculum=[
- {name:'Новичок',desc:'Линия, силуэт и простые объёмы',cats:['Геометрические формы']},
- {name:'Начинающий',desc:'Вазы, предметы, натюрморт и розетки',cats:['Предметы и натюрморт','Гипсовые орнаменты и розетки']},
- {name:'Средний',desc:'Гипсовые части тела и объёмная форма',cats:['Гипсовые части тела']},
- {name:'Продвинутый',desc:'Гипсовая голова, портрет и ракурс',cats:['Гипсовые головы','Портреты']},
- {name:'Академическая фигура',desc:'Одежда, драпировка, движение и анатомические ориентиры',cats:['Фигура в одежде','Динамическая поза']},
- {name:'PRO',desc:'Сложные академические композиции',cats:['Академические композиции']}
+ {name:'Геометрические формы',desc:'Линия, силуэт и простые объёмы',cats:['Геометрические формы']},
+ {name:'Предметы и натюрморт',desc:'Предметы, пропорции и постановка',cats:['Предметы и натюрморт']},
+ {name:'Архитектура и городская среда',desc:'Перспектива зданий, улиц и интерьеров',cats:['Архитектура и городская среда']},
+ {name:'Гипсовые орнаменты и розетки',desc:'Симметрия, ритм и рельеф',cats:['Гипсовые орнаменты и розетки']},
+ {name:'Части лица',desc:'Глаза, нос, губы и уши',cats:['Части лица']},
+ {name:'Обрубовка головы',desc:'Плоскости, ракурс и объём',cats:['Обрубовка головы']},
+ {name:'Череп',desc:'Пропорции и костные ориентиры',cats:['Череп']},
+ {name:'Голова человека',desc:'Портрет, поворот и светотень',cats:['Голова человека']},
+ {name:'Человеческая фигура',desc:'Поза, пропорции и движение',cats:['Человеческая фигура']}
 ];
-document.querySelector('#levels').innerHTML=curriculum.map((x,i)=>'<button class="level" data-curriculum="'+i+'"><b>0'+(i+1)+'</b><span>'+x.name+'</span><small>Открыть ↗</small></button>').join('');
 const uploadCategory=document.querySelector('#uploadCategory');
 uploadCategory.innerHTML=cats.map((c,i)=>'<option value="'+i+'">'+c[0]+'</option>').join('');
 const dbRequest=indexedDB.open('SketchTrainerLibrary',1);
@@ -110,7 +122,7 @@ async function loadPersonalRefs(){
   renderMyPhotos();
  };
 }
-function levelForCategory(category){const group=curriculum.find(x=>x.cats.includes(category));return group?.name||'Начинающий'}
+function levelForCategory(category){const group=curriculum.find(x=>x.cats.includes(category));return group?.name||'Геометрические формы'}
 function renderMyPhotos(){
  const root=document.querySelector('#myPhotos');
  root.innerHTML=personalRefs.map(p=>'<div class="my-photo"><img src="'+p.image+'" alt=""><div><b>'+escapeText(p.title)+'</b><small>'+escapeText(p.category)+'</small><button type="button" data-remove-photo="'+p.id+'">Удалить</button></div></div>').join('');
@@ -137,16 +149,6 @@ function renderReference(){
  document.querySelector('#categoryLabel').textContent=r.category;document.querySelector('#levelLabel').textContent=r.level;document.querySelector('#counter').textContent='Референс '+(refIndex+1)+' / '+activeReferences.length;
  seconds=r.duration||180;remaining=seconds;draw();document.querySelectorAll('.duration').forEach(b=>b.classList.toggle('active',Number(b.dataset.time)===seconds));
 }
-document.querySelectorAll('[data-curriculum]').forEach(b=>b.onclick=()=>{
- const group=curriculum[Number(b.dataset.curriculum)];
- const list=references.filter(r=>group.cats.includes(r.category)).concat(personalRefs.filter(r=>group.cats.includes(r.category)));
- selectRefs(list,group.name);
-});
-document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{
- const category=cats[Number(b.dataset.cat)][0];
- selectRefs(references.filter(r=>r.category===category).concat(personalRefs.filter(r=>r.category===category)),category);
-});
-
 document.querySelector('#clearMyPhotos').onclick=()=>{
  if(!personalDB){document.querySelector('#myPhotoStatus').textContent='Хранилище ещё загружается.';return}
  if(!confirm('Удалить все фотографии, загруженные тобой на этом устройстве?'))return;
