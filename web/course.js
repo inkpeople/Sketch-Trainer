@@ -53,12 +53,11 @@
     });
     localStorage.setItem(key,JSON.stringify(progress));
   }
-  let db, libraryDB;
+  let db;
   const req = indexedDB.open("SketchTrainerCourseSubmissions",1);
   req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("works"))req.result.createObjectStore("works",{keyPath:"id",autoIncrement:true})};
   req.onsuccess=()=>{db=req.result;renderStages()};
   req.onerror=()=>{renderStages()};
-  const libReq=indexedDB.open("SketchTrainerLibrary",1);libReq.onsuccess=()=>{libraryDB=libReq.result};
   function save(){localStorage.setItem(key,JSON.stringify(progress))}
   function done(id){return !!progress[id]}
   function stageDone(i){const tasks=stages[i].tracks?stages[i].tracks.flatMap((t,j)=>t.tasks.map((_,k)=>"s"+i+"t"+j+"_"+k)):stages[i].tasks.map((_,k)=>"s"+i+"_"+k);return tasks.length>0&&tasks.every(done)}
@@ -87,40 +86,17 @@
   function submitWork(id,file,stage){
     if(!file)return;
     if(!file.type.startsWith("image/")){alert("Выбери фотографию или изображение.");return}
+    if(!db){alert("Хранилище работ ещё не готово. Обнови страницу и попробуй снова.");return}
     const record={taskId:id,name:file.name,blob:file,createdAt:Date.now()};
-    const finish=()=>{progress[id]=true;save();openStage(stage);renderStages()};
-    if(db){const tx=db.transaction("works","readwrite");tx.objectStore("works").add(record);tx.oncomplete=finish;tx.onerror=()=>alert("Не получилось сохранить рисунок. Попробуй ещё раз.")}else{progress[id]=true;save();openStage(stage);renderStages()}
-  }
-  function suggestedStage(filename){
-    const f=filename.toLowerCase();
-    const matches=hints.map((words,i)=>({i,score:words.reduce((n,w)=>n+(f.includes(w)?1:0),0)})).filter(x=>x.score).sort((a,b)=>b.score-a.score);
-    return matches.length?matches[0].i:-1;
-  }
-  function showAnalysis(file){
-    const out=$("#courseAnalysis");if(!out)return;
-    if(!file||!file.type.startsWith("image/")){out.innerHTML='<b class="warning">Кажется, это не изображение. Выбери фотографию.</b>';return}
-    const guess=suggestedStage(file.name);
-    const reader=new FileReader();
-    reader.onload=e=>{const img=new Image();img.onload=()=>{
-      const quality=img.width>=500&&img.height>=500;
-      out.innerHTML='<div class="analysis-result"><b>Посмотрим, куда подойдёт эта фотография</b><p>Файл: '+esc(file.name)+'</p><p>Размер: '+img.width+' × '+img.height+' px · '+(quality?'фотографию можно рассмотреть':'фото небольшое. Лучше выбрать вариант почётче')+'</p>'+
-      (guess>=0?'<p class="success">По названию файла похоже на этап '+(guess+1)+' — '+esc(categories[guess])+'</p>':'<p class="warning">По имени файла пока не получается понять, что на фото.</p>')+
-      '<p class="hint">Пока приложение не умеет само определять, что именно изображено. Оно проверяет размер и имя файла. Посмотри на фото и выбери подходящий раздел.</p><img class="analysis-preview" src="'+e.target.result+'" alt="Предпросмотр"><label>Куда, по-твоему, подходит эта фотография?</label><select id="confirmedCategory" class="upload-select">'+categories.map((c,i)=>'<option value="'+i+'" '+(i===guess?'selected':'')+'>Этап '+(i+1)+' · '+esc(c)+'</option>').join('')+'<option value="none">Не подходит ни к одному разделу</option></select><button id="saveCourseReference" class="primary full">Добавить фотографию в этот раздел</button></div>';
-      $("#saveCourseReference").onclick=()=>{const value=$("#confirmedCategory").value;if(value==="none"){out.innerHTML='<b class="warning">Эта фотография пока не подойдёт.</b><p>Не будем добавлять её в упражнения.</p>';return}const cat=Number(value);if(libraryDB){const tx=libraryDB.transaction("photos","readwrite");tx.objectStore("photos").add({title:file.name.replace(/\\.[^.]+$/,""),category:categories[cat],blob:file,createdAt:Date.now()});tx.oncomplete=()=>{out.insertAdjacentHTML("beforeend",'<p class="success">Готово! Фотография добавлена в раздел «'+esc(categories[cat])+'». Обнови страницу, чтобы он появился в тренировке.</p>')}}else out.insertAdjacentHTML("beforeend",'<p class="warning">Библиотека ещё загружается. Подожди немного и попробуй снова.</p>')};
-    };img.src=e.target.result};
-    reader.readAsDataURL(file);
-  }
-  function setupUpload(){
-    const select=$("#coursePhotoCategory");if(select)select.innerHTML=categories.map((c,i)=>'<option value="'+i+'">Этап '+(i+1)+' · '+esc(c)+'</option>').join('');
-    $("#coursePhotoInput")?.addEventListener("change",e=>showAnalysis(e.target.files[0]));
+    const tx=db.transaction("works","readwrite");
+    tx.objectStore("works").add(record);
+    tx.oncomplete=()=>{progress[id]=true;save();openStage(stage);renderStages()};
+    tx.onerror=()=>alert("Не получилось сохранить рисунок. Работа не засчитана — попробуй ещё раз.");
   }
   function init(){
     const path=$("#levels")?.parentElement;
     if(path&&!$("#courseWorkspace")){const panel=document.createElement("section");panel.id="courseWorkspace";panel.className="course-workspace";panel.hidden=true;path.insertAdjacentElement("afterend",panel)}
-    const upload=document.createElement("section");upload.id="courseUploadPanel";upload.className="upload-panel";
-    upload.innerHTML='<div class="section-title"><h2>Добавь свою фотографию</h2><span>Загрузить фото</span></div><p class="muted">Нашёл интересную картинку для зарисовки? Загрузи её сюда. Мы поможем выбрать подходящий раздел.</p><label class="upload-label" for="coursePhotoInput">＋ Добавить фотографию</label><input id="coursePhotoInput" type="file" accept="image/*" hidden><label class="upload-caption" for="coursePhotoCategory">Если уже знаешь, к какому разделу она относится</label><select id="coursePhotoCategory" class="upload-select"></select><div id="courseAnalysis" class="upload-status">Выбери фото — посмотрим его вместе.</div>';
-    const old=$("#categories")?.parentElement;if(old&&!$("#courseUploadPanel"))old.insertAdjacentElement("afterend",upload);
-    setupUpload();renderStages();
+    renderStages();
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
