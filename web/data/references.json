@@ -1,17 +1,5 @@
 [
   {
-    "id": "orn-003",
-    "level": "Новичок",
-    "category": "Гипсовый орнамент",
-    "title": "Круглый гипсовый рельеф",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Circular_plaster_relief_MET_sf311115.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Circular_plaster_relief_MET_sf311115.jpg",
-    "author": "The Metropolitan Museum of Art",
-    "license": "CC0",
-    "duration": 300,
-    "instruction": "Сначала отметь общую форму и центр. Затем раздели орнамент на крупные массы и передай глубину рельефа."
-  },
-  {
     "id": "geo-001",
     "level": "Новичок",
     "category": "Геометрические тела",
@@ -46,6 +34,18 @@
     "license": "CC BY-SA 4.0",
     "duration": 60,
     "instruction": "Проверь параллели, наклон рёбер и пропорции плоскостей."
+  },
+  {
+    "id": "orn-003",
+    "level": "Новичок",
+    "category": "Гипсовый орнамент",
+    "title": "Круглый гипсовый рельеф",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Circular_plaster_relief_MET_sf311115.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Circular_plaster_relief_MET_sf311115.jpg",
+    "author": "The Metropolitan Museum of Art",
+    "license": "CC0",
+    "duration": 300,
+    "instruction": "Сначала отметь общую форму и центр. Затем раздели орнамент на крупные массы и передай глубину рельефа."
   },
   {
     "id": "orn-001",
