@@ -280,3 +280,87 @@
   .course-workspace .task-card{grid-template-columns:1fr}
   .course-workspace .task-card button{width:100%;min-height:40px}
 }
+
+
+/* Curriculum overview — compact expandable list */
+#categories.categories{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+#categories .category-item{
+  overflow:hidden;
+  border:1px solid #343131;
+  border-radius:12px;
+  background:linear-gradient(145deg,#1d1d1d,#171717);
+  transition:border-color .2s,background .2s;
+}
+#categories .category-item:has(.category-trigger[aria-expanded="true"]){
+  border-color:#87423d;
+  background:linear-gradient(145deg,#211c1c,#171717);
+}
+#categories .category-trigger{
+  width:100%;
+  min-height:62px;
+  display:grid;
+  grid-template-columns:34px minmax(0,1fr) 28px;
+  align-items:center;
+  gap:10px;
+  padding:13px 14px;
+  border:0;
+  background:transparent;
+  color:var(--text);
+  text-align:left;
+  cursor:pointer;
+}
+#categories .about-number{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:31px;height:31px;
+  border:1px solid #673632;
+  border-radius:8px;
+  background:#321d1c;
+  color:#ed7169;
+  font-size:11px;
+  font-weight:850;
+}
+#categories .category-trigger b{
+  font-size:13px;
+  line-height:1.35;
+  font-weight:750;
+}
+#categories .category-chevron{
+  display:grid;
+  place-items:center;
+  width:25px;height:25px;
+  border-radius:7px;
+  background:#292323;
+  color:#e77b73;
+  font-size:17px;
+  font-weight:500;
+}
+#categories .category-trigger[aria-expanded="true"] .category-chevron{
+  background:#472522;
+  color:#ffaaa2;
+}
+#categories .category-description{
+  margin:0 14px 14px 58px;
+  padding:12px 13px;
+  border-left:2px solid var(--red);
+  border-radius:0 8px 8px 0;
+  background:#111;
+  color:#bdb4b1;
+  font-size:12px;
+  line-height:1.6;
+  animation:categoryReveal .2s ease-out;
+}
+#categories .category-description[hidden]{display:none}
+@keyframes categoryReveal{
+  from{opacity:0;transform:translateY(-4px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:360px){
+  #categories .category-trigger{grid-template-columns:30px minmax(0,1fr) 25px;gap:8px;padding:12px 10px}
+  #categories .category-description{margin-left:48px;margin-right:10px;font-size:11px}
+}
