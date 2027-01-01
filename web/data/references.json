@@ -135,36 +135,36 @@
     "id": "photo-poses-1",
     "level": "Средний",
     "category": "Фигура в одежде",
-    "title": "Фотопозы: одетые модели",
-    "sourceName": "Pose Library",
-    "source": "https://poselibrary.com/",
-    "credit": "Фотоподборка для художников; просмотр на сайте-источнике.",
-    "instruction": "Открой подборку clothed references. Выбирай полный рост, сидячие и стоячие позы; используй таймер Sketch Trainer для наброска.",
+    "title": "Фигура в полной драпировке",
+    "sourceName": "National Gallery of Art",
+    "source": "https://www.nga.gov/artworks/10959-draped-model",
+    "credit": "James McNeill Whistler, Draped Model, 1870 · Public Domain",
+    "instruction": "Найди вертикальную ось, общий силуэт и крупные складки. Начни с простых масс и только потом уточняй ткань.",
     "duration": 60,
-    "externalOnly": true
+    "image": "https://api.nga.gov/iiif/c03c1814-e2cd-467f-9436-4a342d577b43/full/!1200,1200/0/default.jpg"
   },
   {
     "id": "photo-poses-2",
     "level": "Продвинутый",
     "category": "Динамическая поза",
-    "title": "Фотопозы: жест, действие и движение",
-    "sourceName": "YourArtPath",
-    "source": "https://yourartpath.com/poses",
-    "credit": "Фотобиблиотека для художников; выбирай clothed references.",
-    "instruction": "Выбери action или standing poses и фильтр одежды. Сначала рисуй линию действия и баланс.",
+    "title": "Групповое движение: танцующие фигуры",
+    "sourceName": "National Gallery of Art",
+    "source": "https://www.nga.gov/artworks/73474-women-dancing",
+    "credit": "Pietro Fancelli, Women Dancing, c. 1820 · Public Domain",
+    "instruction": "Отметь линию действия каждой фигуры, наклоны корпуса и направления рук и ног. Не уходи в детали до проверки общего ритма.",
     "duration": 60,
-    "externalOnly": true
+    "image": "https://api.nga.gov/iiif/6215c363-6e2d-487e-bec2-5a0f450be159/full/!1200,1200/0/default.jpg"
   },
   {
     "id": "photo-poses-3",
     "level": "Средний",
     "category": "Академические композиции",
-    "title": "Фигуры и позы: подборка для рисования",
-    "sourceName": "Grid for Artists",
-    "source": "https://gridforartists.com/gesture-drawing",
-    "credit": "Публичные скульптуры и фигуры; доступен фильтр clothed figures only.",
-    "instruction": "Включи фильтр clothed figures only. Используй длинные интервалы для изучения позы и композиции.",
+    "title": "Многофигурная композиция: круговой танец",
+    "sourceName": "National Gallery of Art",
+    "source": "https://www.nga.gov/artworks/51348-dance",
+    "credit": "Edouard Eckman after Jacques Callot, The Dance, 1621 · Public Domain",
+    "instruction": "Разбери композицию на отдельные силуэты. Найди общий круговой ритм, направления жестов и перекрытия фигур.",
     "duration": 300,
-    "externalOnly": true
+    "image": "https://api.nga.gov/iiif/9567e386-a732-45be-a677-bec6d6cada53/full/!1200,1200/0/default.jpg"
   }
 ]
