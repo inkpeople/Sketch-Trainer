@@ -43,3 +43,68 @@ document.querySelector('#minuteQuick').innerHTML=[0,15,30,45].map(v=>'<button ty
 document.querySelectorAll('#minuteQuick button').forEach(b=>b.onclick=()=>{minute=Number(b.dataset.minute);updateTime();buildDial()});
 buildDial();updateTime();
 document.querySelector('#saveReminder').onclick=()=>{localStorage.reminderOn=document.querySelector('#reminderOn').checked;localStorage.reminderTime=String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0');localStorage.reminderDays=[...document.querySelectorAll('.day.active')].map(x=>x.dataset.day).join(',');localStorage.reminderTimezone=zone;alert('Настройки сохранены на этом устройстве. Для отправки Telegram-уведомлений нужен сервер бота.')};
+
+
+// ── Personal reference library (IndexedDB; files stay on this device) ──
+const curriculum=[
+ {name:'Новичок',desc:'Линия, силуэт и простые объёмы',cats:['Геометрические формы']},
+ {name:'Начинающий',desc:'Вазы, предметы, натюрморт и розетки',cats:['Предметы и натюрморт','Гипсовые орнаменты и розетки']},
+ {name:'Средний',desc:'Гипсовые части тела и объёмная форма',cats:['Гипсовые части тела']},
+ {name:'Продвинутый',desc:'Гипсовая голова, портрет и ракурс',cats:['Гипсовые головы','Портреты']},
+ {name:'Академическая фигура',desc:'Одежда, драпировка, движение и анатомические ориентиры',cats:['Фигура в одежде','Динамическая поза']},
+ {name:'PRO',desc:'Сложные академические композиции',cats:['Академические композиции']}
+];
+document.querySelector('#levels').innerHTML=curriculum.map((x,i)=>'<button class="level" data-curriculum="'+i+'"><b>0'+(i+1)+'</b><span>'+x.name+'</span><small>Открыть ↗</small></button>').join('');
+const uploadCategory=document.querySelector('#uploadCategory');
+uploadCategory.innerHTML=cats.map((c,i)=>'<option value="'+i+'">'+c[0]+'</option>').join('');
+const dbRequest=indexedDB.open('SketchTrainerLibrary',1);
+let personalDB=null,personalRefs=[];
+dbRequest.onupgradeneeded=()=>{const db=dbRequest.result;if(!db.objectStoreNames.contains('photos'))db.createObjectStore('photos',{keyPath:'id',autoIncrement:true})};
+dbRequest.onsuccess=async()=>{personalDB=dbRequest.result;await loadPersonalRefs()};
+dbRequest.onerror=()=>{document.querySelector('#myPhotoStatus').textContent='Хранилище недоступно в этом браузере.'};
+function photoStore(mode='readonly'){return personalDB.transaction('photos',mode).objectStore('photos')}
+async function loadPersonalRefs(){
+ if(!personalDB)return;
+ const req=photoStore().getAll();
+ req.onsuccess=()=>{
+  personalRefs=req.result.map(p=>({...p,image:URL.createObjectURL(p.blob),level:levelForCategory(p.category),sourceName:'Моя библиотека',source:'',credit:'Личное изображение · хранится на этом устройстве',duration:180,custom:true}));
+  document.querySelector('#myPhotoStatus').textContent=personalRefs.length+' личных изображений сохранено';
+  renderMyPhotos();
+ };
+}
+function levelForCategory(category){const group=curriculum.find(x=>x.cats.includes(category));return group?.name||'Начинающий'}
+function renderMyPhotos(){
+ const root=document.querySelector('#myPhotos');
+ root.innerHTML=personalRefs.map(p=>'<div class="my-photo"><img src="'+p.image+'" alt=""><div><b>'+escapeText(p.title)+'</b><small>'+escapeText(p.category)+'</small><button type="button" data-remove-photo="'+p.id+'">Удалить</button></div></div>').join('');
+ root.querySelectorAll('[data-remove-photo]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.removePhoto);photoStore('readwrite').delete(id).onsuccess=async()=>{personalRefs.filter(p=>p.id===id).forEach(p=>URL.revokeObjectURL(p.image));await loadPersonalRefs();activeReferences=activeReferences.filter(p=>p.id!==id);}});
+}
+function escapeText(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelector('#photoUpload').addEventListener('change',async e=>{
+ const files=[...e.target.files].filter(f=>f.type.startsWith('image/'));
+ if(!files.length)return;
+ if(!personalDB){document.querySelector('#myPhotoStatus').textContent='Подожди: хранилище ещё загружается.';return}
+ const category=cats[Number(uploadCategory.value)][0];
+ let saved=0;
+ for(const file of files){
+  await new Promise(resolve=>{const req=photoStore('readwrite').add({title:file.name.replace(/\\.[^.]+$/,''),category,blob:file,createdAt:Date.now()});req.onsuccess=()=>{saved++;resolve()};req.onerror=resolve});
+ }
+ document.querySelector('#myPhotoStatus').textContent='Добавлено: '+saved+'. Категория: '+category;
+ e.target.value='';await loadPersonalRefs();
+});
+function renderReference(){
+ if(!activeReferences.length){visual.innerHTML='<div class="image-error">В этой категории пока нет изображений. Добавь свои фотографии в раздел «Мои референсы».</div>';return}
+ const r=activeReferences[refIndex%activeReferences.length];
+ const sourceLink=r.source?'<a href="'+r.source+'" target="_blank" rel="noopener noreferrer">Источник и лицензия ↗</a>':'<small>Личное изображение · не публикуется</small>';
+ visual.innerHTML='<img class="reference-photo" src="'+r.image+'" alt="'+escapeText(r.title)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<div class=\\\'image-error\\\'>Изображение временно недоступно.</div>\'"><div class="reference-meta"><small>УЧЕБНЫЙ РЕФЕРЕНС · '+escapeText(r.sourceName||'')+'</small><b>'+escapeText(r.title)+'</b><p>'+escapeText(r.instruction||'Используй изображение для тренировки силуэта, пропорций и светотени.')+'</p><small class="credit">'+escapeText(r.credit||'')+'</small>'+sourceLink+'</div>';
+ document.querySelector('#categoryLabel').textContent=r.category;document.querySelector('#levelLabel').textContent=r.level;document.querySelector('#counter').textContent='Референс '+(refIndex+1)+' / '+activeReferences.length;
+ seconds=r.duration||180;remaining=seconds;draw();document.querySelectorAll('.duration').forEach(b=>b.classList.toggle('active',Number(b.dataset.time)===seconds));
+}
+document.querySelectorAll('[data-curriculum]').forEach(b=>b.onclick=()=>{
+ const group=curriculum[Number(b.dataset.curriculum)];
+ const list=references.filter(r=>group.cats.includes(r.category)).concat(personalRefs.filter(r=>group.cats.includes(r.category)));
+ selectRefs(list,group.name);
+});
+document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{
+ const category=cats[Number(b.dataset.cat)][0];
+ selectRefs(references.filter(r=>r.category===category).concat(personalRefs.filter(r=>r.category===category)),category);
+});
