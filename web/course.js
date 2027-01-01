@@ -2,6 +2,7 @@
   const stages = [
     {title:"Геометрические формы", subtitle:"Начинаем с простого: учимся видеть форму и объём", tasks:["Кубы в разных ракурсах","Шары и сферы","Цилиндры и эллипсы","Конусы и пирамиды","Призмы и составные тела","Композиция из 3–5 геометрических тел"]},
     {title:"Предметы и натюрморт",subtitle:"Переходим от простых фигур к привычным предметам",tasks:["Бутылки и простые сосуды","Вазы с разными силуэтами","Кувшины и чаши","Предметы быта","Натюрморт из двух предметов","Натюрморт из 3–5 предметов"]},
+    {title:"Архитектура и городская среда",subtitle:"Учимся строить здания, улицы и пространства в перспективе",tasks:["Простые здания из геометрических форм","Фасад: окна, двери и пропорции","Дом в угловой перспективе","Улица с точкой схода","Архитектурные детали: арки, колонны и лестницы","Городской фрагмент с несколькими зданиями","Интерьер с мебелью и глубиной пространства"]},
     {title:"Гипсовые орнаменты и розетки",subtitle:"Разбираемся с рельефом, симметрией и светом",tasks:["Простая гипсовая розетка","Симметричный орнамент","Лист аканта","Растительный фрагмент","Сложная розетка","Орнамент с глубоким рельефом"]},
     {title:"Части лица",subtitle:"Учимся рисовать глаза, нос, губы и уши",tasks:["Нос анфас и в профиль","Губы анфас и в три четверти","Глаз и глазница","Ухо с разных ракурсов","Парные элементы лица","Композиция из нескольких частей лица"]},
     {title:"Обрубовка головы",subtitle:"Разбираем голову на простые плоскости",tasks:["Обрубовка анфас","Обрубовка в профиль","Обрубовка в три четверти","Наклон головы вверх и вниз","Плоскости при боковом освещении","Обрубовка в сложном ракурсе"]},
@@ -14,10 +15,11 @@
       {name:"Женская анатомическая фигура",tasks:["Пропорции и костные ориентиры","Основные мышечные массы по скульптурной модели","Поворот корпуса и конечностей","Цельная фигура в сложной позе"]}
     ]}
   ];
-  const categories=["Геометрические формы","Предметы и натюрморт","Гипсовые орнаменты и розетки","Части лица","Обрубовка головы","Череп","Голова человека","Человеческая фигура"];
+  const categories=["Геометрические формы","Предметы и натюрморт","Архитектура и городская среда","Гипсовые орнаменты и розетки","Части лица","Обрубовка головы","Череп","Голова человека","Человеческая фигура"];
   const categoryDescriptions=[
     "Начнём с основ: кубы, шары, цилиндры, конусы и другие простые тела. Научимся строить их в перспективе, понимать объём, пропорции и расположение в пространстве.",
     "Перейдём к знакомым предметам — бутылкам, вазам, чашам и кувшинам. Разберём силуэт, пропорции, эллипсы и научимся собирать предметы в цельный натюрморт.",
+    "Познакомимся с архитектурой: разберём простые объёмы зданий, фасады, окна, двери и архитектурные детали. Потренируем перспективу улиц и домов, а затем соберём цельный городской фрагмент или интерьер.",
     "Познакомимся с гипсовыми розетками и орнаментами. Будем разбирать симметрию, ритм, выступающие и углублённые части рельефа, а также передавать объём светом и тенью.",
     "Отдельно изучим нос, губы, глаза и уши. Разберём их строение, пропорции и объём, чтобы потом уверенно собирать из этих частей цельную голову.",
     "Научимся видеть голову как набор крупных плоскостей. Это поможет понимать её поворот, наклон, освещение и правильно передавать объём без мелких деталей.",
@@ -28,6 +30,7 @@
   const hints=[
     ["куб","шар","сфера","цилиндр","конус","пирамида","призма","геометр"],
     ["ваза","бутыл","кувшин","чаш","стакан","натюрморт","предмет"],
+    ["здание","дом","фасад","архитект","улица","интерьер","колонна","арка"],
     ["розет","орнамент","акант","гипс","рельеф"],
     ["нос","губ","глаз","ухо","часть лица"],
     ["обруб","плоскост","asaro"],
@@ -37,8 +40,19 @@
   ];
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const key = "sketchTrainerCourseProgressV1";
-  let progress = JSON.parse(localStorage.getItem(key)||'{}');
+  const key = "sketchTrainerCourseProgressV2";
+  let progress = JSON.parse(localStorage.getItem(key)||"null");
+  if(!progress){
+    const previous=JSON.parse(localStorage.getItem("sketchTrainerCourseProgressV1")||"{}");
+    progress={};
+    Object.entries(previous).forEach(([id,value])=>{
+      const match=id.match(/^s(\\d+)(t\\d+_.*|_.*)$/);
+      if(!match){progress[id]=value;return}
+      const stage=Number(match[1]);
+      progress["s"+(stage>=2?stage+1:stage)+match[2]]=value;
+    });
+    localStorage.setItem(key,JSON.stringify(progress));
+  }
   let db, libraryDB;
   const req = indexedDB.open("SketchTrainerCourseSubmissions",1);
   req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("works"))req.result.createObjectStore("works",{keyPath:"id",autoIncrement:true})};
@@ -52,9 +66,9 @@
   function taskList(i){const s=stages[i];return s.tracks?s.tracks.flatMap((t,j)=>t.tasks.map((name,k)=>({id:"s"+i+"t"+j+"_"+k,name,track:t.name}))):s.tasks.map((name,k)=>({id:"s"+i+"_"+k,name}))}
   function renderStages(){
     const root=$("#levels");if(!root)return;
-    root.innerHTML=stages.map((s,i)=>{const tasks=taskList(i),finished=tasks.filter(t=>done(t.id)).length,locked=!unlocked(i);return '<button class="course-card '+(locked?'locked':'')+'" data-stage="'+i+'" '+(locked?'disabled':'')+'><span class="course-number">0'+(i+1)+'</span><b>'+esc(s.title)+'</b><small>'+esc(s.subtitle)+'</small><span class="course-progress">'+(locked?'🔒 Сначала закончи предыдущий этап':finished+' / '+tasks.length+' работ готово')+'</span><span class="course-bar"><i style="width:'+(finished/tasks.length*100)+'%"></i></span></button>'}).join('');
+    root.innerHTML=stages.map((s,i)=>{const tasks=taskList(i),finished=tasks.filter(t=>done(t.id)).length,locked=!unlocked(i);return '<button class="course-card '+(locked?'locked':'')+'" data-stage="'+i+'" '+(locked?'disabled':'')+'><span class="course-number">0'+(i+1)+'</span><b>'+esc(s.title)+'</b><small>'+esc(s.subtitle)+'</small><span class="course-progress">'+(locked?'<span class="lock-status"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="lock-shackle" d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3"/><rect x="5" y="10" width="14" height="11" rx="3"/><path class="lock-key" d="M12 14v3"/></svg><span>Сначала закончи предыдущий этап</span></span>':finished+' / '+tasks.length+' работ готово')+'</span><span class="course-bar"><i style="width:'+(finished/tasks.length*100)+'%"></i></span></button>'}).join('');
     root.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>openStage(Number(b.dataset.stage)));
-    const count=$("#count");if(count)count.textContent="8 шагов — от простых форм до фигуры человека";
+    const count=$("#count");if(count)count.textContent="9 шагов — от простых форм до фигуры человека";
     const cats=$("#categories");if(cats)cats.innerHTML=categories.map((name,i)=>'<article class="cat"><span class="about-number">0'+(i+1)+'</span><b>'+esc(name)+'</b><p>'+esc(categoryDescriptions[i])+'</p></article>').join('');
   }
   function openStage(i){
