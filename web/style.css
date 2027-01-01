@@ -13,3 +13,19 @@
 
 /* External reference collections */
 .external-reference{min-height:320px;padding:26px 22px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:radial-gradient(circle at 85% 12%,#3b2422 0,transparent 35%),linear-gradient(145deg,#211e1d,#121212);color:#f4efed}.external-icon{width:48px;height:48px;display:grid;place-items:center;border:1px solid #82413b;border-radius:14px;color:#ed6b61;font-size:26px;margin-bottom:22px}.external-kicker{font-size:9px;letter-spacing:1.7px;color:#e17a71}.external-reference h3{font-size:24px;line-height:1.12;margin:9px 0 10px}.external-reference p{font-size:13px;line-height:1.55;color:#c5bcba;max-width:520px;margin:0 0 15px}.external-meta{font-size:10px;color:#e17a71;letter-spacing:.7px;margin-bottom:18px}.open-reference{display:inline-flex;align-items:center;justify-content:center;padding:13px 18px;background:var(--red);border-radius:9px;color:white;text-decoration:none;font-size:12px;font-weight:800}.external-note{font-size:10px;line-height:1.5;color:#8e8582;margin-top:16px;max-width:430px}.reference-photo{display:block!important;width:100%;height:min(68vh,520px);min-height:260px;object-fit:contain!important;background:#0d0d0d!important}.image-error{padding:24px}.stage .placeholder{background:#171717!important}
+
+/* Personal photo library */
+.upload-panel{margin:28px 0;padding:16px;background:linear-gradient(145deg,#1d1b1b,#151515);border:1px solid #3a2928;border-radius:16px}
+.upload-panel .muted{font-size:12px;line-height:1.5;margin:0 0 14px}
+.upload-label{display:inline-flex;align-items:center;justify-content:center;padding:13px 18px;background:var(--red);border-radius:9px;color:white;font-size:12px;font-weight:800;cursor:pointer}
+.upload-caption{display:block;margin:16px 0 6px;color:#aaa;font-size:11px}
+.upload-select{margin:0;width:100%;background:#111;color:#fff;border:1px solid #444;border-radius:8px;padding:12px}
+.upload-status{font-size:11px;color:#aaa;margin:10px 0}
+.my-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.my-photo{display:flex;gap:8px;align-items:center;min-width:0;background:#111;border:1px solid #333;border-radius:9px;padding:7px}
+.my-photo img{width:58px;height:58px;object-fit:cover;border-radius:6px;background:#222}
+.my-photo div{min-width:0;display:flex;flex-direction:column;gap:3px}
+.my-photo b{font-size:10px;overflow-wrap:anywhere}
+.my-photo small{font-size:9px;color:#999}
+.my-photo button{align-self:flex-start;border:0;background:none;color:#ed7770;padding:3px 0;font-size:10px}
+@media(max-width:420px){.my-photos{grid-template-columns:1fr}}
