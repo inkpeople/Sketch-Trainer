@@ -11,6 +11,10 @@ if (!BOT_TOKEN || !WEBAPP_URL || !API_PUBLIC_URL) {
   throw new Error('Set BOT_TOKEN, WEBAPP_URL and API_PUBLIC_URL in environment');
 }
 
+const webAppUrl = new URL(WEBAPP_URL);
+if (webAppUrl.protocol !== 'https:') throw new Error('WEBAPP_URL must use HTTPS');
+const apiUrl = new URL(API_PUBLIC_URL);
+if (apiUrl.protocol !== 'https:' && apiUrl.hostname !== 'localhost') throw new Error('API_PUBLIC_URL must use HTTPS');
 const bot = new TelegramBot(BOT_TOKEN, { polling: true });
 const app = express();
 app.use(cors({ origin: new URL(WEBAPP_URL).origin, methods: ['GET','POST'], allowedHeaders: ['Content-Type','X-Telegram-Init-Data'] }));
@@ -90,13 +94,30 @@ app.post('/api/settings', auth, async (req,res) => {
 });
 app.listen(PORT, () => console.log(`Sketch Trainer API listening on ${PORT}`));
 
-bot.onText(new RegExp('^/start'), async (msg) => {
-  const chatId=msg.chat.id;
-  const url = `${WEBAPP_URL}${WEBAPP_URL.includes('?')?'&':'?'}api=${encodeURIComponent(API_PUBLIC_URL)}`;
-  await bot.sendMessage(chatId,'🎨 Добро пожаловать в Sketch Trainer! Открывай приложение, включай напоминания — бот предупредит, если за день не будет практики.',{
-    reply_markup:{keyboard:[[{text:'Открыть Sketch Trainer',web_app:{url}}]],resize_keyboard:true}
-  });
+const miniAppUrl = `${WEBAPP_URL}${WEBAPP_URL.includes('?')?'&':'?'}api=${encodeURIComponent(API_PUBLIC_URL)}`;
+const openAppKeyboard = { inline_keyboard: [[{ text: 'Открыть Sketch Trainer', web_app: { url: miniAppUrl } }]] };
+
+async function showWelcome(chatId) {
+  await bot.setChatMenuButton({ chat_id: chatId, menu_button: { type: 'web_app', text: 'Открыть тренажёр', web_app: { url: miniAppUrl } } }).catch(error => console.warn('Menu button setup:', error.message));
+  await bot.sendMessage(chatId,
+    '🎨 Добро пожаловать в Sketch Trainer!\\n\\nРисуй по учебным этапам, запускай таймер, сохраняй свои работы и следи за серией практики.\\n\\nВключи напоминания в приложении — бот напишет, если сегодня ещё не было завершённой тренировки.',
+    { reply_markup: openAppKeyboard }
+  );
+}
+
+bot.onText(/^\\/start(?:\\s|$)/, async msg => showWelcome(msg.chat.id));
+bot.onText(/^\\/app(?:\\s|$)/, async msg => {
+  await bot.sendMessage(msg.chat.id, 'Открывай тренажёр кнопкой ниже 👇', { reply_markup: openAppKeyboard });
 });
+bot.onText(/^\\/help(?:\\s|$)/, async msg => {
+  await bot.sendMessage(msg.chat.id, 'Команды Sketch Trainer:\\n/start — открыть приветствие и тренажёр\\n/app — открыть тренажёр\\n/help — помощь\\n\\nНастройки дней и нескольких времён напоминаний находятся внутри приложения.');
+});
+
+bot.setMyCommands([
+  { command: 'start', description: 'Запустить Sketch Trainer' },
+  { command: 'app', description: 'Открыть тренажёр' },
+  { command: 'help', description: 'Помощь' }
+]).catch(error => console.error('Cannot set bot commands:', error.message));
 bot.on('polling_error', error => console.error('Telegram polling error:',error.message));
 
 async function sendDueReminders() {
