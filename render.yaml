@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: sketch-trainer-bot
+    runtime: node
+    plan: starter
+    rootDir: bot
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: BOT_TOKEN
+        sync: false
+      - key: WEBAPP_URL
+        value: https://inkpeople.github.io/Sketch-Trainer/
+      - key: API_PUBLIC_URL
+        sync: false
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: sketch-trainer-data
+      mountPath: /var/data
+      sizeGB: 1
