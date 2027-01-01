@@ -364,3 +364,50 @@
   #categories .category-trigger{grid-template-columns:30px minmax(0,1fr) 25px;gap:8px;padding:12px 10px}
   #categories .category-description{margin-left:48px;margin-right:10px;font-size:11px}
 }
+
+
+/* Selected curriculum topic — one description for the chosen stage */
+#categories.categories{display:block}
+#categories .category-empty{
+  padding:18px 16px;
+  border:1px dashed #51403e;
+  border-radius:12px;
+  background:#171616;
+  color:#a99f9d;
+  font-size:12px;
+  line-height:1.55;
+}
+#categories .category-selected{
+  display:block;
+  padding:18px 16px;
+  border:1px solid #70403b;
+  border-radius:14px;
+  background:
+    radial-gradient(ellipse at 100% 0%,#8c33251c 0,transparent 48%),
+    linear-gradient(145deg,#211d1d,#171717);
+  box-shadow:0 10px 24px #0003,inset 0 1px #ffffff08;
+  animation:categoryReveal .22s ease-out;
+}
+#categories .category-selected .about-number{
+  display:inline-flex;
+  width:34px;height:30px;
+  align-items:center;justify-content:center;
+  border:1px solid #75413d;
+  border-radius:8px;
+  background:#39211f;
+  color:#f07870;
+  font-size:11px;
+  font-weight:850;
+}
+#categories .category-selected h3{
+  margin:13px 0 9px;
+  color:#f4f1ef;
+  font-size:17px;
+  line-height:1.35;
+}
+#categories .category-selected p{
+  margin:0;
+  color:#b9b0ad;
+  font-size:13px;
+  line-height:1.65;
+}
