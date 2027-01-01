@@ -34,17 +34,11 @@ document.querySelector('#mirrorBtn').onclick=()=>{mirror=!mirror;visual.classLis
 if(localStorage.progressVersion!=='2'){localStorage.sessions='0';localStorage.minutes='0';localStorage.removeItem('lastSessionDate');localStorage.progressVersion='2'}document.querySelector('#sessions').textContent=localStorage.sessions||0;document.querySelector('#minutes').textContent=localStorage.minutes||0;document.querySelector('#streak').textContent=localStorage.streak||0;draw();
 document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{const name=cats[Number(b.dataset.cat)][0];selectRefs(references.filter(r=>r.category===name),name)});
 document.querySelectorAll('.level').forEach(b=>b.onclick=()=>{const name=b.dataset.level;selectRefs(references.filter(r=>r.level===name||((name==='PRO — композиция')&&r.level==='PRO')),name)});
-const dayNames=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];document.querySelector('#days').innerHTML=dayNames.map((d,i)=>'<button class="day '+(i<5?'active':'')+'" data-day="'+i+'">'+d+'</button>').join('');document.querySelectorAll('.day').forEach(b=>b.onclick=()=>b.classList.toggle('active'));
 const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'Локальное время';const offsetFmt=new Intl.DateTimeFormat('ru-RU',{timeZone:zone,timeZoneName:'longOffset'});const offset=offsetFmt.formatToParts(new Date()).find(p=>p.type==='timeZoneName')?.value||'';document.querySelector('#timezoneName').textContent=zone.replaceAll('_',' ');document.querySelector('#timezoneOffset').textContent=offset+' · автоматически с телефона';
 document.querySelector('#reminderOn').checked=localStorage.reminderOn==='true';
 let reminderTimes=JSON.parse(localStorage.reminderTimes||'null');
 if(!Array.isArray(reminderTimes)||!reminderTimes.length)reminderTimes=[localStorage.reminderTime||'19:00'];
 reminderTimes=[...new Set(reminderTimes)].filter(t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t)).sort();
-const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'Локальное время';
-const offsetFmt=new Intl.DateTimeFormat('ru-RU',{timeZone:zone,timeZoneName:'longOffset'});
-const offset=offsetFmt.formatToParts(new Date()).find(p=>p.type==='timeZoneName')?.value||'';
-document.querySelector('#timezoneName').textContent=zone.replaceAll('_',' ');
-document.querySelector('#timezoneOffset').textContent=offset+' · автоматически с телефона';
 const timeInput=document.querySelector('#newReminderTime'),timeList=document.querySelector('#reminderTimesList');
 function renderReminderTimes(){
  timeList.innerHTML=reminderTimes.length?reminderTimes.map((time,i)=>'<div class="reminder-time-chip"><span class="reminder-time-icon">◷</span><b>'+time+'</b><button type="button" data-remove-time="'+i+'" aria-label="Удалить время '+time+'">×</button></div>').join(''):'<p class="empty-reminder-times">Пока нет времени. Добавь хотя бы одно.</p>';
