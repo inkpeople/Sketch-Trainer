@@ -46,7 +46,7 @@
     const previous=JSON.parse(localStorage.getItem("sketchTrainerCourseProgressV1")||"{}");
     progress={};
     Object.entries(previous).forEach(([id,value])=>{
-      const match=id.match(/^s(\\d+)(t\\d+_.*|_.*)$/);
+      const match=id.match(/^s(\d+)(t\d+_.*|_.*)$/);
       if(!match){progress[id]=value;return}
       const stage=Number(match[1]);
       progress["s"+(stage>=2?stage+1:stage)+match[2]]=value;
