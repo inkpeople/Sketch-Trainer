@@ -100,17 +100,17 @@ const openAppKeyboard = { inline_keyboard: [[{ text: 'Открыть Sketch Trai
 async function showWelcome(chatId) {
   await bot.setChatMenuButton({ chat_id: chatId, menu_button: { type: 'web_app', text: 'Открыть тренажёр', web_app: { url: miniAppUrl } } }).catch(error => console.warn('Menu button setup:', error.message));
   await bot.sendMessage(chatId,
-    '🎨 Добро пожаловать в Sketch Trainer!\\n\\nРисуй по учебным этапам, запускай таймер, сохраняй свои работы и следи за серией практики.\\n\\nВключи напоминания в приложении — бот напишет, если сегодня ещё не было завершённой тренировки.',
+    '🎨 Добро пожаловать в Sketch Trainer!\n\nРисуй по учебным этапам, запускай таймер, сохраняй свои работы и следи за серией практики.\n\nВключи напоминания в приложении — бот напишет, если сегодня ещё не было завершённой тренировки.',
     { reply_markup: openAppKeyboard }
   );
 }
 
-bot.onText(/^\\/start(?:\\s|$)/, async msg => showWelcome(msg.chat.id));
-bot.onText(/^\\/app(?:\\s|$)/, async msg => {
+bot.onText(/^\/start(?:\s|$)/, async msg => showWelcome(msg.chat.id));
+bot.onText(/^\/app(?:\s|$)/, async msg => {
   await bot.sendMessage(msg.chat.id, 'Открывай тренажёр кнопкой ниже 👇', { reply_markup: openAppKeyboard });
 });
-bot.onText(/^\\/help(?:\\s|$)/, async msg => {
-  await bot.sendMessage(msg.chat.id, 'Команды Sketch Trainer:\\n/start — открыть приветствие и тренажёр\\n/app — открыть тренажёр\\n/help — помощь\\n\\nНастройки дней и нескольких времён напоминаний находятся внутри приложения.');
+bot.onText(/^\/help(?:\s|$)/, async msg => {
+  await bot.sendMessage(msg.chat.id, 'Команды Sketch Trainer:\n/start — открыть приветствие и тренажёр\n/app — открыть тренажёр\n/help — помощь\n\nНастройки дней и нескольких времён напоминаний находятся внутри приложения.');
 });
 
 bot.setMyCommands([
