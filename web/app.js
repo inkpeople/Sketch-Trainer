@@ -1,4 +1,8 @@
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
+const apiBase=new URLSearchParams(location.search).get('api')||'';
+const apiHeaders={'Content-Type':'application/json','X-Telegram-Init-Data':tg?.initData||''};
+async function apiPost(path,data={}){if(!apiBase||!tg?.initData)return null;const response=await fetch(apiBase.replace(/\/$/,'')+path,{method:'POST',headers:apiHeaders,body:JSON.stringify(data)});if(!response.ok)throw new Error((await response.json().catch(()=>({}))).error||'Ошибка сервера');return response.json()}
+if(apiBase&&tg?.initData)apiPost('/api/init').catch(error=>console.warn('Sketch Trainer API:',error.message));
 const levels=['Новичок','Начинающий','Средний','Продвинутый','PRO','Академическая фигура','PRO — композиция'];
 const cats=[['Геометрические формы','Кубы, цилиндры, конусы и перспектива'],['Предметы и натюрморт','Простые предметы и постановки'],['Гипсовые орнаменты и розетки','Симметрия, ритм и рельеф'],['Гипсовые части тела','Кисти, стопы и фрагменты'],['Гипсовые головы','Плоскости и пропорции головы'],['Портреты','Оси, ракурс и светотень'],['Фигура в одежде','Силуэт, поза и складки'],['Динамическая поза','Линия действия и баланс'],['Академические композиции','Сложные постановки и планы']];
 document.querySelector('#levels').innerHTML=levels.map((x,i)=>'<button class="level" data-level="'+x+'"><b>0'+(i+1)+'</b><span>'+x+'</span><small>Открыть ↗</small></button>').join('');
@@ -21,7 +25,7 @@ async function loadReferences(){try{const res=await fetch('./data/references.jso
 function start(){if(running)return;running=true;document.querySelector('#pauseBtn').textContent='Пауза';interval=setInterval(()=>{if(remaining>0){remaining--;draw()}else{clearInterval(interval);interval=null;running=false;localStorage.sessions=Number(localStorage.sessions||0)+1;localStorage.minutes=Number(localStorage.minutes||0)+Math.max(1,Math.round(seconds/60));
  const today=localDateKey(),last=localStorage.lastSessionDate||'';
  if(last!==today){const yesterday=localDateKey(new Date(Date.now()-86400000));localStorage.streak=last===yesterday?Number(localStorage.streak||0)+1:1;localStorage.lastSessionDate=today}
- document.querySelector('#sessions').textContent=localStorage.sessions;document.querySelector('#minutes').textContent=localStorage.minutes;document.querySelector('#streak').textContent=localStorage.streak||0;refreshStreakWarning();document.querySelector('#pauseBtn').textContent='Продолжить';refIndex=(refIndex+1)%activeReferences.length;renderReference();alert('Тренировка завершена! Результат добавлен в прогресс.')}} ,1000)}
+ document.querySelector('#sessions').textContent=localStorage.sessions;document.querySelector('#minutes').textContent=localStorage.minutes;document.querySelector('#streak').textContent=localStorage.streak||0;refreshStreakWarning();document.querySelector('#pauseBtn').textContent='Продолжить';refIndex=(refIndex+1)%activeReferences.length;renderReference();apiPost('/api/activity').catch(error=>console.warn('Не удалось синхронизировать тренировку:',error.message));alert('Тренировка завершена! Результат добавлен в прогресс.')}} ,1000)}
 function next(){if(!activeReferences.length)return;refIndex=(refIndex+1)%activeReferences.length;renderReference();if(running){clearInterval(interval);interval=null;running=false;start()}}
 loadReferences();
 document.querySelector('#startBtn').onclick=()=>{document.querySelector('#training').scrollIntoView({behavior:'smooth'});start()};
@@ -54,13 +58,17 @@ const dayNames=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
 const savedDays=localStorage.reminderDays?localStorage.reminderDays.split(',').map(Number):[0,1,2,3,4];
 document.querySelector('#days').innerHTML=dayNames.map((d,i)=>'<button class="day '+(savedDays.includes(i)?'active':'')+'" data-day="'+i+'">'+d+'</button>').join('');
 document.querySelectorAll('.day').forEach(button=>button.onclick=()=>button.classList.toggle('active'));
-document.querySelector('#saveReminder').onclick=()=>{
+document.querySelector('#saveReminder').onclick=async()=>{
  if(document.querySelector('#reminderOn').checked&&!reminderTimes.length){alert('Добавь хотя бы одно время напоминания.');return}
  localStorage.reminderOn=document.querySelector('#reminderOn').checked;
  localStorage.reminderTimes=JSON.stringify(reminderTimes);localStorage.reminderTime=reminderTimes[0]||'';
  localStorage.reminderDays=[...document.querySelectorAll('.day.active')].map(x=>x.dataset.day).join(',');
  localStorage.reminderTimezone=zone;
- alert('Настройки сохранены на этом устройстве. Для уведомлений, когда приложение закрыто, нужен сервер или push-сервис.');
+ try{
+  await apiPost('/api/settings',{enabled:document.querySelector('#reminderOn').checked,times:reminderTimes,days:[...document.querySelectorAll('.day.active')].map(x=>Number(x.dataset.day)),timeZone:zone});
+  alert(apiBase&&tg?.initData?'Настройки сохранены. Telegram напомнит, если сегодня не будет тренировки.':'Настройки сохранены на этом устройстве. Для Telegram-напоминаний открой приложение через бота.');
+ }catch(error){alert('Настройки сохранены на устройстве, но сервер не ответил: '+error.message)}
+
 };
 // Daily streak warning is shown when the user opens the app and has not practised today.
 function localDateKey(date=new Date()){
