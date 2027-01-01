@@ -33,17 +33,44 @@ document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{const name=cats[Numb
 document.querySelectorAll('.level').forEach(b=>b.onclick=()=>{const name=b.dataset.level;selectRefs(references.filter(r=>r.level===name||((name==='PRO — композиция')&&r.level==='PRO')),name)});
 const dayNames=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];document.querySelector('#days').innerHTML=dayNames.map((d,i)=>'<button class="day '+(i<5?'active':'')+'" data-day="'+i+'">'+d+'</button>').join('');document.querySelectorAll('.day').forEach(b=>b.onclick=()=>b.classList.toggle('active'));
 const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'Локальное время';const offsetFmt=new Intl.DateTimeFormat('ru-RU',{timeZone:zone,timeZoneName:'longOffset'});const offset=offsetFmt.formatToParts(new Date()).find(p=>p.type==='timeZoneName')?.value||'';document.querySelector('#timezoneName').textContent=zone.replaceAll('_',' ');document.querySelector('#timezoneOffset').textContent=offset+' · автоматически с телефона';
-document.querySelector('#reminderOn').checked=localStorage.reminderOn==='true';let savedTime=localStorage.reminderTime||'19:00';let [hour,minute]=savedTime.split(':').map(Number),mode='hour';
-const dial=document.querySelector('#timeDial'),dialValue=document.querySelector('#dialValue'),dialUnit=document.querySelector('#dialUnit');
-function updateTime(){const val=String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0');document.querySelector('#pickedTime').textContent=val;localStorage.reminderTime=val}
-function buildDial(){dial.innerHTML='';const vals=mode==='hour'?Array.from({length:24},(_,i)=>i):Array.from({length:12},(_,i)=>i*5);vals.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.className='dial-number';b.textContent=String(v).padStart(2,'0');const a=i/vals.length*Math.PI*2-Math.PI/2,r=mode==='hour'&&v>=13?66:108;b.style.left=(50+Math.cos(a)*r/2.5)+'%';b.style.top=(50+Math.sin(a)*r/2.5)+'%';b.classList.toggle('selected',mode==='hour'?hour===v:minute===v);b.onclick=()=>{if(mode==='hour'){hour=v;mode='minute';document.querySelector('#hourTab').classList.remove('active');document.querySelector('#minuteTab').classList.add('active')}else{minute=v;mode='hour';document.querySelector('#minuteTab').classList.remove('active');document.querySelector('#hourTab').classList.add('active')}updateTime();buildDial()};dial.append(b)});dialValue.textContent=String(mode==='hour'?hour:minute).padStart(2,'0');dialUnit.textContent=mode==='hour'?'ЧАС':'МИН';document.querySelector('#pickerMode').textContent=mode==='hour'?'ВЫБЕРИ ЧАС':'ВЫБЕРИ МИНУТЫ'}
-document.querySelector('#hourTab').onclick=()=>{mode='hour';document.querySelector('#hourTab').classList.add('active');document.querySelector('#minuteTab').classList.remove('active');buildDial()};
-document.querySelector('#minuteTab').onclick=()=>{mode='minute';document.querySelector('#minuteTab').classList.add('active');document.querySelector('#hourTab').classList.remove('active');buildDial()};
-document.querySelector('#minuteQuick').innerHTML=[0,15,30,45].map(v=>'<button type="button" data-minute="'+v+'">:'+String(v).padStart(2,'0')+'</button>').join('');
-document.querySelectorAll('#minuteQuick button').forEach(b=>b.onclick=()=>{minute=Number(b.dataset.minute);updateTime();buildDial()});
-buildDial();updateTime();
-document.querySelector('#saveReminder').onclick=()=>{localStorage.reminderOn=document.querySelector('#reminderOn').checked;localStorage.reminderTime=String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0');localStorage.reminderDays=[...document.querySelectorAll('.day.active')].map(x=>x.dataset.day).join(',');localStorage.reminderTimezone=zone;alert('Настройки сохранены на этом устройстве. Для отправки Telegram-уведомлений нужен сервер бота.')};
-
+document.querySelector('#reminderOn').checked=localStorage.reminderOn==='true';
+let reminderTimes=JSON.parse(localStorage.reminderTimes||'null');
+if(!Array.isArray(reminderTimes)||!reminderTimes.length)reminderTimes=[localStorage.reminderTime||'19:00'];
+reminderTimes=[...new Set(reminderTimes)].filter(t=>/^([01]\\d|2[0-3]):[0-5]\\d$/.test(t)).sort();
+const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'Локальное время';
+const offsetFmt=new Intl.DateTimeFormat('ru-RU',{timeZone:zone,timeZoneName:'longOffset'});
+const offset=offsetFmt.formatToParts(new Date()).find(p=>p.type==='timeZoneName')?.value||'';
+document.querySelector('#timezoneName').textContent=zone.replaceAll('_',' ');
+document.querySelector('#timezoneOffset').textContent=offset+' · автоматически с телефона';
+const timeInput=document.querySelector('#newReminderTime'),timeList=document.querySelector('#reminderTimesList');
+function renderReminderTimes(){
+ timeList.innerHTML=reminderTimes.length?reminderTimes.map((time,i)=>'<div class="reminder-time-chip"><span class="reminder-time-icon">◷</span><b>'+time+'</b><button type="button" data-remove-time="'+i+'" aria-label="Удалить время '+time+'">×</button></div>').join(''):'<p class="empty-reminder-times">Пока нет времени. Добавь хотя бы одно.</p>';
+ timeList.querySelectorAll('[data-remove-time]').forEach(button=>button.onclick=()=>{
+  reminderTimes.splice(Number(button.dataset.removeTime),1);renderReminderTimes();
+ });
+}
+document.querySelector('#addReminderTime').onclick=()=>{
+ const value=timeInput.value;
+ if(!value)return;
+ if(reminderTimes.includes(value)){alert('Это время уже добавлено.');return}
+ reminderTimes.push(value);reminderTimes.sort();renderReminderTimes();
+ const [h,m]=value.split(':').map(Number);let next=(h*60+m+60)%1440;
+ timeInput.value=String(Math.floor(next/60)).padStart(2,'0')+':'+String(next%60).padStart(2,'0');
+};
+renderReminderTimes();
+const dayNames=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const savedDays=localStorage.reminderDays?localStorage.reminderDays.split(',').map(Number):[0,1,2,3,4];
+document.querySelector('#days').innerHTML=dayNames.map((d,i)=>'<button class="day '+(savedDays.includes(i)?'active':'')+'" data-day="'+i+'">'+d+'</button>').join('');
+document.querySelectorAll('.day').forEach(b=>b.onclick=()=>b.classList.toggle('active'));
+document.querySelector('#saveReminder').onclick=()=>{
+ if(document.querySelector('#reminderOn').checked&&reminderTimes.length===0){alert('Добавь хотя бы одно время напоминания.');return}
+ localStorage.reminderOn=document.querySelector('#reminderOn').checked;
+ localStorage.reminderTimes=JSON.stringify(reminderTimes);
+ localStorage.reminderTime=reminderTimes[0]||'';
+ localStorage.reminderDays=[...document.querySelectorAll('.day.active')].map(x=>x.dataset.day).join(',');
+ localStorage.reminderTimezone=zone;
+ alert('Настройки сохранены на этом устройстве. Для отправки Telegram-уведомлений нужен сервер бота.');
+};
 
 // ── Personal reference library (IndexedDB; files stay on this device) ──
 const curriculum=[
