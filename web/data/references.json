@@ -156,18 +156,6 @@
     "instruction": "Найди ось лица, пропорции черепа и большие плоскости света."
   },
   {
-    "id": "pro-002",
-    "level": "PRO",
-    "category": "Анатомия",
-    "title": "Сложная пластика тела — экорше",
-    "image": "https://wellcomeimages.org/indexplus/obf_images/2f/5c/c7447af7f565ef132ab2173c306b.jpg",
-    "source": "https://wellcomecollection.org/works/dny2ctmu",
-    "author": "Wellcome Collection",
-    "license": "CC BY 4.0",
-    "duration": 1200,
-    "instruction": "Разбери движение на крупные массы и направляющие оси. Работай от общего к частному."
-  },
-  {
     "id": "pro-001",
     "level": "PRO",
     "category": "Фигура человека",
@@ -178,5 +166,17 @@
     "license": "Open Access",
     "duration": 1200,
     "instruction": "Построй общий силуэт, наклон оси корпуса, опорные точки и большие складки ткани."
+  },
+  {
+    "id": "pro-002",
+    "level": "PRO",
+    "category": "Фигура человека",
+    "title": "Фигура в драпировке — жест и ритм",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Standing_Draped_Female_Figure_MET_17.236.7.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Standing_Draped_Female_Figure_MET_17.236.7.jpg",
+    "author": "Domenico Gargiulo / The Metropolitan Museum of Art",
+    "license": "Open Access",
+    "duration": 1200,
+    "instruction": "Передай движение фигуры через ось, опорную ногу, наклон плеч и крупные складки одежды."
   }
 ]
