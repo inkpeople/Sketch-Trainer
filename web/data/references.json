@@ -156,18 +156,6 @@
     "instruction": "Найди ось лица, пропорции черепа и большие плоскости света."
   },
   {
-    "id": "pro-001",
-    "level": "PRO",
-    "category": "Фигура человека",
-    "title": "Академическая фигура — работа с массами",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anatomy_of_a_Male_Nude.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Anatomy_of_a_Male_Nude.jpg",
-    "author": "Leonardo da Vinci",
-    "license": "Public domain",
-    "duration": 1200,
-    "instruction": "Изучай пропорции и баланс фигуры по академическому рисунку. Референс — историческая анатомическая схема."
-  },
-  {
     "id": "pro-002",
     "level": "PRO",
     "category": "Анатомия",
@@ -178,5 +166,17 @@
     "license": "CC BY 4.0",
     "duration": 1200,
     "instruction": "Разбери движение на крупные массы и направляющие оси. Работай от общего к частному."
+  },
+  {
+    "id": "pro-001",
+    "level": "PRO",
+    "category": "Фигура человека",
+    "title": "Фигура в драпировке — сложная поза",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Marble_statue_of_a_draped_seated_man_MET_DP338135.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Marble_statue_of_a_draped_seated_man_MET_DP338135.jpg",
+    "author": "Zeuxis / The Metropolitan Museum of Art",
+    "license": "Open Access",
+    "duration": 1200,
+    "instruction": "Построй общий силуэт, наклон оси корпуса, опорные точки и большие складки ткани."
   }
 ]
