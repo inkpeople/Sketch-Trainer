@@ -1,6 +1,6 @@
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
 const levels=['Новичок','Начинающий','Средний','Продвинутый','PRO','Академическая фигура','PRO — композиция'];
-const cats=[['Гипсовая геометрия','Шар, куб, конус и цилиндр'],['Гипсовый орнамент','Розетки, акант и рельеф'],['Драпировка и объём','Складки, силуэт и большие массы'],['Гипсовая анатомия','Кисти, стопы и части тела'],['Гипсовая голова','Оси, пропорции и плоскости'],['Академическая фигура','Полнофигурные гипсовые постановки в одежде и драпировке']];
+const cats=[['Быстрый набросок','Жест и движение · 30–60 секунд'],['Фигура целиком','Полный рост и основные позы'],['Динамика и движение','Наклоны, шаг, перенос веса'],['Ракурсы','Спереди, сбоку, сзади'],['Кисти и стопы','Отдельные части тела'],['Голова и портрет','Оси и пропорции головы'],['Длинная постановка','Длительная академическая практика']];
 document.querySelector('#levels').innerHTML=levels.map((x,i)=>'<button class="level" data-level="'+x+'"><b>0'+(i+1)+'</b><span>'+x+'</span><small>Открыть ↗</small></button>').join('');
 document.querySelector('#categories').innerHTML=cats.map((x,i)=>'<button class="cat" data-cat="'+i+'"><b>'+x[0]+'</b><small>'+x[1]+'</small></button>').join('');
 let references=[],activeReferences=[],refIndex=0,seconds=180,remaining=180,running=false,interval=null,mirror=false;
@@ -9,15 +9,14 @@ const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(
 function draw(){clock.textContent=fmt(remaining)}
 function stop(){clearInterval(interval);interval=null;running=false;document.querySelector('#pauseBtn').textContent='Продолжить'}
 function renderReference(){
- if(!activeReferences.length){visual.innerHTML='<div class="image-error">В этой категории пока нет референсов.</div>';return}
+ if(!activeReferences.length){visual.innerHTML='<div class="image-error">В этой категории пока нет подборки.</div>';return}
  const r=activeReferences[refIndex%activeReferences.length];
- visual.innerHTML='<img class="reference-photo" src="'+r.image+'" alt="'+r.title+'" loading="eager" referrerpolicy="no-referrer"><div class="reference-meta"><b>'+r.title+'</b><p>'+r.instruction+'</p><small>'+r.level+' · '+r.category+' · '+fmt(r.duration||180)+'</small><a href="'+r.source+'" target="_blank" rel="noopener">Источник: '+r.author+' · '+r.license+'</a></div>';
- const img=visual.querySelector('img');img.style.transform=mirror?'scaleX(-1)':'none';img.onerror=()=>{img.replaceWith(Object.assign(document.createElement('div'),{className:'image-error',textContent:'Фото временно недоступно. Открой источник референса ниже.'}))};
- document.querySelector('#categoryLabel').textContent=r.category;document.querySelector('#levelLabel').textContent=r.level;document.querySelector('#counter').textContent='Референс '+(refIndex+1)+' / '+activeReferences.length;
+ visual.innerHTML='<div class="external-reference"><div class="external-icon">✎</div><div class="external-kicker">УЧЕБНЫЙ РЕФЕРЕНС · '+r.sourceName+'</div><h3>'+r.title+'</h3><p>'+r.instruction+'</p><div class="external-meta">'+r.level+' · '+r.category+' · '+fmt(r.duration||180)+'</div><a class="open-reference" href="'+r.source+'" target="_blank" rel="noopener noreferrer">Открыть референсы ↗</a><small class="external-note">Фотографии остаются на сайте-источнике. В Sketch Trainer доступны категории, задания и таймер.</small></div>';
+ document.querySelector('#categoryLabel').textContent=r.category;document.querySelector('#levelLabel').textContent=r.level;document.querySelector('#counter').textContent='Подборка '+(refIndex+1)+' / '+activeReferences.length;
  seconds=r.duration||180;remaining=seconds;draw();document.querySelectorAll('.duration').forEach(b=>b.classList.toggle('active',Number(b.dataset.time)===seconds));
 }
 function selectRefs(list,label){activeReferences=list;refIndex=0;document.querySelector('#count').textContent=list.length+' референсов · '+label;renderReference();document.querySelector('#training').scrollIntoView({behavior:'smooth'})}
-async function loadReferences(){try{const res=await fetch('./data/references.json?v=2');if(!res.ok)throw Error(res.status);references=await res.json();activeReferences=references;document.querySelector('#count').textContent=references.length+' референсов';renderReference()}catch(e){document.querySelector('#count').textContent='Каталог недоступен';visual.innerHTML='<div class="image-error">Не удалось загрузить каталог. Обнови страницу.</div>'}}
+async function loadReferences(){try{const res=await fetch('./data/references.json?v=3');if(!res.ok)throw Error(res.status);references=await res.json();activeReferences=references;document.querySelector('#count').textContent=references.length+' подборок';renderReference()}catch(e){document.querySelector('#count').textContent='Каталог недоступен';visual.innerHTML='<div class="image-error">Не удалось загрузить каталог. Обнови страницу.</div>'}}
 function start(){if(running)return;running=true;document.querySelector('#pauseBtn').textContent='Пауза';if(!localStorage.lastSessionDate||localStorage.lastSessionDate!==new Date().toDateString()){localStorage.sessions=Number(localStorage.sessions||0)+1;localStorage.lastSessionDate=new Date().toDateString();document.querySelector('#sessions').textContent=localStorage.sessions}interval=setInterval(()=>{if(remaining>0){remaining--;draw()}else{localStorage.minutes=Number(localStorage.minutes||0)+Math.max(1,Math.round(seconds/60));document.querySelector('#minutes').textContent=localStorage.minutes;refIndex=(refIndex+1)%activeReferences.length;renderReference();running=true;document.querySelector('#pauseBtn').textContent='Пауза'}},1000)}
 function next(){if(!activeReferences.length)return;refIndex=(refIndex+1)%activeReferences.length;renderReference();if(running){clearInterval(interval);interval=null;running=false;start()}}
 loadReferences();
@@ -27,7 +26,7 @@ const durations=[['30 сек',30],['1 мин',60],['3 мин',180],['5 мин',3
 document.querySelector('#durations').innerHTML=durations.map((d,i)=>'<button class="duration '+(i===2?'active':'')+'" data-time="'+d[1]+'">'+d[0]+'</button>').join('');
 document.querySelectorAll('.duration').forEach(b=>b.onclick=()=>{seconds=Number(b.dataset.time);remaining=seconds;draw();document.querySelectorAll('.duration').forEach(x=>x.classList.toggle('active',x===b))});
 document.querySelector('#shuffleBtn').onclick=()=>{activeReferences=[...activeReferences].sort(()=>Math.random()-.5);refIndex=0;renderReference()};
-document.querySelector('#mirrorBtn').onclick=()=>{mirror=!mirror;const img=visual.querySelector('img');if(img)img.style.transform=mirror?'scaleX(-1)':'none'};
+document.querySelector('#mirrorBtn').onclick=()=>{mirror=!mirror;visual.classList.toggle('mirrored',mirror)};
 document.querySelector('#sessions').textContent=localStorage.sessions||0;document.querySelector('#minutes').textContent=localStorage.minutes||0;document.querySelector('#streak').textContent=localStorage.streak||0;draw();
 document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{const name=cats[Number(b.dataset.cat)][0];selectRefs(references.filter(r=>r.category===name),name)});
 document.querySelectorAll('.level').forEach(b=>b.onclick=()=>{const name=b.dataset.level;selectRefs(references.filter(r=>r.level===name||((name==='PRO — композиция')&&r.level==='PRO')),name)});
