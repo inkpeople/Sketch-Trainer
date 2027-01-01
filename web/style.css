@@ -411,3 +411,79 @@
   font-size:13px;
   line-height:1.65;
 }
+
+
+/* Multiple daily practice reminders */
+.multi-time-card .time-caption{
+ margin:7px 0 0;
+ max-width:280px;
+ color:#aaa19e;
+ font-size:12px;
+ line-height:1.5;
+}
+.time-add-row{
+ display:flex;
+ gap:9px;
+ align-items:center;
+ margin-top:17px;
+}
+.time-add-row input{
+ min-width:0;
+ flex:1;
+ min-height:48px;
+ padding:0 13px;
+ border:1px solid #55403d;
+ border-radius:10px;
+ background:#111;
+ color:#f5f1ef;
+ color-scheme:dark;
+ font:700 17px inherit;
+}
+.time-add-row button{
+ min-height:48px;
+ padding:0 14px;
+ border:1px solid #70403b;
+ border-radius:10px;
+ background:linear-gradient(145deg,#392322,#2a1c1b);
+ color:#f4d8d5;
+ font-size:12px;
+ font-weight:800;
+ white-space:nowrap;
+}
+.reminder-times-list{
+ display:flex;
+ flex-wrap:wrap;
+ gap:8px;
+ margin-top:13px;
+}
+.reminder-time-chip{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ min-height:39px;
+ padding:5px 8px 5px 11px;
+ border:1px solid #65403b;
+ border-radius:9px;
+ background:#2a1d1c;
+ color:#f4e7e4;
+}
+.reminder-time-chip .reminder-time-icon{color:#e77b73}
+.reminder-time-chip b{font-size:14px;letter-spacing:.3px}
+.reminder-time-chip button{
+ width:25px;height:25px;
+ border:0;border-radius:7px;
+ background:#492624;
+ color:#ffaaa2;
+ font-size:18px;
+ line-height:1;
+}
+.empty-reminder-times{
+ width:100%;
+ margin:0;
+ color:#a99f9d;
+ font-size:11px;
+}
+@media(max-width:360px){
+ .time-add-row{gap:6px}
+ .time-add-row button{padding:0 9px;font-size:11px}
+}
