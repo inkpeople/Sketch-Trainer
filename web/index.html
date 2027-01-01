@@ -21,6 +21,17 @@
 <div class="durations" id="durations"></div></div>
 </section>
 <section><div class="section-title"><h2>Мой прогресс</h2><span>На этом устройстве</span></div><div class="stats"><div><b id="sessions">0</b><small>тренировок</small></div><div><b id="minutes">0</b><small>минут рисунка</small></div><div><b id="streak">0</b><small>дней подряд</small></div></div></section>
-<section class="reminders"><div class="section-title"><h2>Напоминания</h2><span>Telegram</span></div><label class="toggle"><span>Напоминать о практике</span><input id="reminderOn" type="checkbox"><i></i></label><div class="reminder-row"><label>Время<input id="reminderTime" type="time" value="19:00"></label><label>Часовой пояс<select id="timezone"><option value="Europe/Riga">Рига</option><option value="Europe/Moscow">Москва</option><option value="Asia/Novosibirsk">Новосибирск</option><option value="UTC">UTC</option></select></label></div><div id="days" class="days"></div><button id="saveReminder" class="secondary full">Сохранить настройки</button><p class="hint">Для доставки уведомлений бот должен быть запущен на сервере, а пользователь — нажать Start.</p></section>
-</main><footer>SKETCH TRAINER <span>BUILD 0.1</span></footer>
+<section class="reminders"><div class="section-title"><h2>Напоминания</h2><span>Telegram</span></div>
+<label class="toggle"><span>Напоминать о практике</span><input id="reminderOn" type="checkbox"><i></i></label>
+<div class="time-card">
+ <div class="time-head"><div><span class="eyebrow">ВРЕМЯ ПРАКТИКИ</span><div class="time-readout"><strong id="pickedTime">19:00</strong><span id="pickerMode">ВЫБЕРИ ЧАС</span></div></div><div class="clock-mark">◷</div></div>
+ <div class="dial-wrap"><div class="dial" id="timeDial" aria-label="Выбор времени"></div><div class="dial-center"><span id="dialValue">19</span><small id="dialUnit">ЧАС</small></div></div>
+ <div class="time-tabs"><button id="hourTab" class="time-tab active">ЧАС</button><span>:</span><button id="minuteTab" class="time-tab">МИНУТЫ</button></div>
+ <div class="minute-quick" id="minuteQuick"></div>
+</div>
+<div class="zone-card"><span class="zone-icon">⌖</span><div><small>ЧАСОВОЙ ПОЯС УСТРОЙСТВА</small><b id="timezoneName">Определяем…</b><span id="timezoneOffset"></span></div><span class="auto-tag">АВТО</span></div>
+<div class="section-title days-title"><h2>Дни практики</h2><span>Выбери дни</span></div><div id="days" class="days"></div>
+<button id="saveReminder" class="primary full">Сохранить настройки <span>↗</span></button>
+<p class="hint">Время определяется по часовому поясу телефона. Для отправки Telegram-уведомлений потребуется сервер бота.</p></section>
+</main><footer>SKETCH TRAINER <span>BUILD 0.2</span></footer>
 </div><script src="app.js"></script></body></html>
