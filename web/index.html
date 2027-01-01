@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111"><title>Sketch Trainer</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><span class="mark">ST</span><div><b>SKETCH TRAINER</b><small>Тренируй глаз. Развивай руку.</small></div></div><button id="profileBtn" class="icon">◉</button></header>
+<main>
+<section class="hero"><p class="eyebrow">ТВОЯ ЕЖЕДНЕВНАЯ ПРАКТИКА</p><h1>От первой линии<br>до <em>PRO</em>.</h1><p class="muted">Короткие упражнения, понятная прогрессия и регулярная практика.</p><button id="startBtn" class="primary">Начать тренировку <span>↗</span></button></section>
+<section><div class="section-title"><h2>Уровни</h2><span>5 этапов</span></div><div id="levels" class="levels"></div></section>
+<section><div class="section-title"><h2>Каталог упражнений</h2><span id="count"></span></div><div id="categories" class="categories"></div></section>
+<section class="training" id="training">
+<div class="section-title"><h2>Тренировка</h2><span id="levelLabel">Новичок</span></div>
+<div class="stage"><div class="stage-top"><span id="categoryLabel">Геометрия</span><span id="counter">Задание 1</span></div>
+<div class="placeholder" id="visual"><div class="shape">◯</div><p>Референс появится здесь</p><small>Демо-карточка — подключите лицензированное изображение</small></div>
+<div class="timer"><strong id="clock">03:00</strong><div class="timer-actions"><button id="pauseBtn" class="secondary">Пауза</button><button id="nextBtn" class="primary small">Следующее →</button></div></div>
+<div class="durations" id="durations"></div></div>
+</section>
+<section><div class="section-title"><h2>Мой прогресс</h2><span>На этом устройстве</span></div><div class="stats"><div><b id="sessions">0</b><small>тренировок</small></div><div><b id="minutes">0</b><small>минут рисунка</small></div><div><b id="streak">0</b><small>дней подряд</small></div></div></section>
+<section class="reminders"><div class="section-title"><h2>Напоминания</h2><span>Telegram</span></div><label class="toggle"><span>Напоминать о практике</span><input id="reminderOn" type="checkbox"><i></i></label><div class="reminder-row"><label>Время<input id="reminderTime" type="time" value="19:00"></label><label>Часовой пояс<select id="timezone"><option value="Europe/Riga">Рига</option><option value="Europe/Moscow">Москва</option><option value="Asia/Novosibirsk">Новосибирск</option><option value="UTC">UTC</option></select></label></div><div id="days" class="days"></div><button id="saveReminder" class="secondary full">Сохранить настройки</button><p class="hint">Для доставки уведомлений бот должен быть запущен на сервере, а пользователь — нажать Start.</p></section>
+</main><footer>SKETCH TRAINER <span>BUILD 0.1</span></footer>
+</div><script src="app.js"></script></body></html>
