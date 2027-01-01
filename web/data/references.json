@@ -14,20 +14,20 @@
     "level": "Средний",
     "category": "Фигура целиком",
     "title": "Разные позы и ракурсы",
-    "sourceName": "Line of Action",
-    "source": "https://line-of-action.com/practice-tools/app/figure-drawing",
+    "sourceName": "SketchDaily",
+    "source": "https://www.sketchdaily.net/en/view/FullBodies?Gender=Female&Clothing=true&Time=300&recentImagesOnly=false",
     "duration": 180,
-    "instruction": "Выбирай только полностью одетые или закрытые модели. Изучай общий силуэт, равновесие, ось корпуса и соотношение частей тела."
+    "instruction": "Выбирай только полностью одетые или закрытые модели. Изучай общий силуэт, равновесие, ось корпуса и соотношение частей тела. Референс открывается с фильтром одетых моделей."
   },
   {
     "id": "figures-dynamic",
     "level": "Продвинутый",
     "category": "Динамика и движение",
     "title": "Динамичные позы и жест",
-    "sourceName": "Line of Action",
-    "source": "https://line-of-action.com/practice-tools/app/figure-drawing",
+    "sourceName": "SketchDaily",
+    "source": "https://www.sketchdaily.net/en/view/FullBodies?Gender=Female&Clothing=true&Time=300&recentImagesOnly=false",
     "duration": 60,
-    "instruction": "Работай от линии действия и больших масс. Не уходи в мелкие детали на коротком интервале. Выбирай только закрытые/одетые модели."
+    "instruction": "Работай от линии действия и больших масс. Не уходи в мелкие детали на коротком интервале. Выбирай только закрытые/одетые модели. Референс открывается с фильтром одетых моделей."
   },
   {
     "id": "figures-view",
@@ -74,9 +74,9 @@
     "level": "PRO",
     "category": "Длинная постановка",
     "title": "Академическая сессия",
-    "sourceName": "Line of Action",
-    "source": "https://line-of-action.com/practice-tools/app/figure-drawing",
+    "sourceName": "SketchDaily",
+    "source": "https://www.sketchdaily.net/en/view/FullBodies?Gender=Female&Clothing=true&Time=300&recentImagesOnly=false",
     "duration": 600,
-    "instruction": "Используй длинную позу для пропорций, больших тональных отношений и уточнения конструкции. Выбирай только полностью одетые или закрытые модели."
+    "instruction": "Используй длинную позу для пропорций, больших тональных отношений и уточнения конструкции. Выбирай только полностью одетые или закрытые модели. Референс открывается с фильтром одетых моделей."
   }
 ]
