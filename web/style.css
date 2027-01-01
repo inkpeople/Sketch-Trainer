@@ -115,3 +115,11 @@
 #levels .lock-status .lock-shackle{fill:none;stroke:#d88980;stroke-width:2;stroke-linecap:round}
 #levels .lock-status .lock-key{fill:none;stroke:#f0b0a8;stroke-width:1.8;stroke-linecap:round}
 #levels .course-card.locked:before{background:radial-gradient(circle,#d65a5022,transparent 70%)}
+
+/* All lessons are open: remove any legacy lock styling */
+#levels .lock-status,
+#levels .course-card .lock-status,
+#levels .course-card.locked::after{display:none!important}
+#levels .course-card,
+#levels .course-card.locked{opacity:1!important;filter:none!important;cursor:pointer!important}
+#levels .course-card:disabled{opacity:1!important;filter:none!important;cursor:pointer!important;pointer-events:auto!important}
