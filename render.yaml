@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: sketch-trainer-bot
+    name: Sketch-Trainer
     runtime: node
     plan: free
     rootDir: bot
