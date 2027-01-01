@@ -487,3 +487,68 @@
  .time-add-row{gap:6px}
  .time-add-row button{padding:0 9px;font-size:11px}
 }
+
+
+/* Sketch Trainer — subtle motion system */
+@keyframes stPageEnter{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes stSoftGlow{
+  0%,100%{box-shadow:0 0 0 0 #e43b3600}
+  50%{box-shadow:0 0 0 7px #e43b3612}
+}
+@keyframes stReferenceIn{
+  from{opacity:0;transform:scale(.985)}
+  to{opacity:1;transform:scale(1)}
+}
+@keyframes stPulse{
+  0%,100%{text-shadow:0 0 0 #e43b3600}
+  50%{text-shadow:0 0 18px #e43b3670}
+}
+.app>header{animation:stPageEnter .45s ease-out both}
+.hero{animation:stPageEnter .55s .06s ease-out both}
+main>section{animation:stPageEnter .5s ease-out both}
+main>section:nth-of-type(2){animation-delay:.08s}
+main>section:nth-of-type(3){animation-delay:.13s}
+main>section:nth-of-type(4){animation-delay:.18s}
+main>section:nth-of-type(5){animation-delay:.23s}
+main>section:nth-of-type(6){animation-delay:.28s}
+.primary,.secondary,.duration,.day,.time-add-row button,.upload-label{
+ transition:transform .18s ease,filter .18s ease,background-color .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.primary:active,.secondary:active,.duration:active,.day:active,.time-add-row button:active,.upload-label:active{
+ transform:scale(.965);
+ filter:brightness(1.13);
+}
+.primary:focus-visible,.secondary:focus-visible,.duration:focus-visible,.day:focus-visible,.time-add-row button:focus-visible{
+ outline:2px solid #f07870;outline-offset:3px;
+}
+.level,.course-card,.cat,.category-trigger,.task-card,.stats div,.my-photo,.reminder-time-chip{
+ transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease;
+}
+#visual .reference-photo{animation:stReferenceIn .32s ease-out both}
+#visual .reference-meta{animation:stPageEnter .28s .04s ease-out both}
+#clock{transition:color .2s ease}
+.timer strong{font-variant-numeric:tabular-nums}
+.timer:has(#clock) strong{animation:stPulse 3.2s ease-in-out infinite}
+.reminder-time-chip{animation:stPageEnter .22s ease-out both}
+.reminder-time-chip button{transition:transform .16s ease,background .16s ease}
+.reminder-time-chip button:active{transform:rotate(90deg) scale(.9);background:#71312d}
+.category-selected{animation:stPageEnter .24s ease-out both}
+#levels .course-card:focus-visible,.course-workspace .task-card button:focus-visible{
+ outline:2px solid #f07870;outline-offset:3px;
+}
+@media(hover:hover) and (pointer:fine){
+ .level:hover,.cat:hover,.stats div:hover,.my-photo:hover,.reminder-time-chip:hover{
+  transform:translateY(-2px);border-color:#75413d;box-shadow:0 7px 18px #0003;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  scroll-behavior:auto!important;
+  animation-duration:.01ms!important;
+  animation-iteration-count:1!important;
+  transition-duration:.01ms!important;
+ }
+}
