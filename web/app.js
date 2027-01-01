@@ -18,7 +18,10 @@ function renderReference(){
 }
 function selectRefs(list,label){activeReferences=list;refIndex=0;document.querySelector('#count').textContent=list.length+' референсов · '+label;renderReference();document.querySelector('#training').scrollIntoView({behavior:'smooth'})}
 async function loadReferences(){try{const res=await fetch('./data/references.json?v=20270101-clean');if(!res.ok)throw Error(res.status);references=await res.json();activeReferences=references;document.querySelector('#count').textContent=references.length+' референсов';renderReference()}catch(e){document.querySelector('#count').textContent='Каталог недоступен';visual.innerHTML='<div class="image-error">Не удалось загрузить каталог. Обнови страницу.</div>'}}
-function start(){if(running)return;running=true;document.querySelector('#pauseBtn').textContent='Пауза';interval=setInterval(()=>{if(remaining>0){remaining--;draw()}else{clearInterval(interval);interval=null;running=false;localStorage.sessions=Number(localStorage.sessions||0)+1;localStorage.minutes=Number(localStorage.minutes||0)+Math.max(1,Math.round(seconds/60));document.querySelector('#sessions').textContent=localStorage.sessions;document.querySelector('#minutes').textContent=localStorage.minutes;document.querySelector('#pauseBtn').textContent='Продолжить';refIndex=(refIndex+1)%activeReferences.length;renderReference();alert('Тренировка завершена! Результат добавлен в прогресс.')}} ,1000)}
+function start(){if(running)return;running=true;document.querySelector('#pauseBtn').textContent='Пауза';interval=setInterval(()=>{if(remaining>0){remaining--;draw()}else{clearInterval(interval);interval=null;running=false;localStorage.sessions=Number(localStorage.sessions||0)+1;localStorage.minutes=Number(localStorage.minutes||0)+Math.max(1,Math.round(seconds/60));
+ const today=localDateKey(),last=localStorage.lastSessionDate||'';
+ if(last!==today){const yesterday=localDateKey(new Date(Date.now()-86400000));localStorage.streak=last===yesterday?Number(localStorage.streak||0)+1:1;localStorage.lastSessionDate=today}
+ document.querySelector('#sessions').textContent=localStorage.sessions;document.querySelector('#minutes').textContent=localStorage.minutes;document.querySelector('#streak').textContent=localStorage.streak||0;refreshStreakWarning();document.querySelector('#pauseBtn').textContent='Продолжить';refIndex=(refIndex+1)%activeReferences.length;renderReference();alert('Тренировка завершена! Результат добавлен в прогресс.')}} ,1000)}
 function next(){if(!activeReferences.length)return;refIndex=(refIndex+1)%activeReferences.length;renderReference();if(running){clearInterval(interval);interval=null;running=false;start()}}
 loadReferences();
 document.querySelector('#startBtn').onclick=()=>{document.querySelector('#training').scrollIntoView({behavior:'smooth'});start()};
@@ -45,33 +48,39 @@ document.querySelector('#timezoneOffset').textContent=offset+' · автомат
 const timeInput=document.querySelector('#newReminderTime'),timeList=document.querySelector('#reminderTimesList');
 function renderReminderTimes(){
  timeList.innerHTML=reminderTimes.length?reminderTimes.map((time,i)=>'<div class="reminder-time-chip"><span class="reminder-time-icon">◷</span><b>'+time+'</b><button type="button" data-remove-time="'+i+'" aria-label="Удалить время '+time+'">×</button></div>').join(''):'<p class="empty-reminder-times">Пока нет времени. Добавь хотя бы одно.</p>';
- timeList.querySelectorAll('[data-remove-time]').forEach(button=>button.onclick=()=>{
-  reminderTimes.splice(Number(button.dataset.removeTime),1);renderReminderTimes();
- });
+ timeList.querySelectorAll('[data-remove-time]').forEach(button=>button.onclick=()=>{reminderTimes.splice(Number(button.dataset.removeTime),1);renderReminderTimes()});
 }
 document.querySelector('#addReminderTime').onclick=()=>{
- const value=timeInput.value;
- if(!value)return;
+ const value=timeInput.value;if(!value)return;
  if(reminderTimes.includes(value)){alert('Это время уже добавлено.');return}
  reminderTimes.push(value);reminderTimes.sort();renderReminderTimes();
- const [h,m]=value.split(':').map(Number);let next=(h*60+m+60)%1440;
- timeInput.value=String(Math.floor(next/60)).padStart(2,'0')+':'+String(next%60).padStart(2,'0');
 };
 renderReminderTimes();
 const dayNames=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
 const savedDays=localStorage.reminderDays?localStorage.reminderDays.split(',').map(Number):[0,1,2,3,4];
 document.querySelector('#days').innerHTML=dayNames.map((d,i)=>'<button class="day '+(savedDays.includes(i)?'active':'')+'" data-day="'+i+'">'+d+'</button>').join('');
-document.querySelectorAll('.day').forEach(b=>b.onclick=()=>b.classList.toggle('active'));
+document.querySelectorAll('.day').forEach(button=>button.onclick=()=>button.classList.toggle('active'));
 document.querySelector('#saveReminder').onclick=()=>{
- if(document.querySelector('#reminderOn').checked&&reminderTimes.length===0){alert('Добавь хотя бы одно время напоминания.');return}
+ if(document.querySelector('#reminderOn').checked&&!reminderTimes.length){alert('Добавь хотя бы одно время напоминания.');return}
  localStorage.reminderOn=document.querySelector('#reminderOn').checked;
- localStorage.reminderTimes=JSON.stringify(reminderTimes);
- localStorage.reminderTime=reminderTimes[0]||'';
+ localStorage.reminderTimes=JSON.stringify(reminderTimes);localStorage.reminderTime=reminderTimes[0]||'';
  localStorage.reminderDays=[...document.querySelectorAll('.day.active')].map(x=>x.dataset.day).join(',');
  localStorage.reminderTimezone=zone;
- alert('Настройки сохранены на этом устройстве. Для отправки Telegram-уведомлений нужен сервер бота.');
+ alert('Настройки сохранены на этом устройстве. Для уведомлений, когда приложение закрыто, нужен сервер или push-сервис.');
 };
-
+// Daily streak warning is shown when the user opens the app and has not practised today.
+function localDateKey(date=new Date()){
+ return new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
+}
+function refreshStreakWarning(){
+ const today=localDateKey(),last=localStorage.lastSessionDate||'',streak=Number(localStorage.streak||0);
+ let banner=document.querySelector('#streakWarning');
+ if(!banner){banner=document.createElement('div');banner.id='streakWarning';banner.className='streak-warning';document.querySelector('.stats').parentElement.appendChild(banner)}
+ if(streak>0&&last!==today){
+  banner.hidden=false;banner.innerHTML='<b>Не потеряй серию!</b><span>Сегодня ещё нет тренировки. Зайди и заверши хотя бы одну практику, чтобы сохранить серию из '+streak+' '+(streak===1?'дня':'дней')+'.</span>';
+ }else{banner.hidden=true}
+}
+refreshStreakWarning();
 // ── Personal reference library (IndexedDB; files stay on this device) ──
 const curriculum=[
  {name:'Новичок',desc:'Линия, силуэт и простые объёмы',cats:['Геометрические формы']},
