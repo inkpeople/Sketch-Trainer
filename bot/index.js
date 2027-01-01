@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import TelegramBot from 'node-telegram-bot-api';
 import express from 'express';
+import cors from 'cors';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -12,6 +13,7 @@ if (!BOT_TOKEN || !WEBAPP_URL || !API_PUBLIC_URL) {
 
 const bot = new TelegramBot(BOT_TOKEN, { polling: true });
 const app = express();
+app.use(cors({ origin: new URL(WEBAPP_URL).origin, methods: ['GET','POST'], allowedHeaders: ['Content-Type','X-Telegram-Init-Data'] }));
 app.use(express.json({ limit: '32kb' }));
 const dbFile = path.join(DATA_DIR, 'users.json');
 let users = {};
@@ -26,7 +28,7 @@ function verifyInitData(initData) {
   if (!initData) return null;
   const params = new URLSearchParams(initData);
   const hash = params.get('hash');
-  if (!hash) return null;
+  if (!hash || hash.length !== 64) return null;
   params.delete('hash');
   const dataCheckString = [...params.entries()].sort(([a],[b]) => a.localeCompare(b)).map(([k,v]) => `${k}=${v}`).join('\n');
   const secret = crypto.createHmac('sha256', 'WebAppData').update(BOT_TOKEN).digest();
