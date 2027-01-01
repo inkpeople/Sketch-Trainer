@@ -552,3 +552,18 @@ main>section:nth-of-type(6){animation-delay:.28s}
   transition-duration:.01ms!important;
  }
 }
+
+
+/* Daily streak protection notice */
+.streak-warning{
+ display:flex;flex-direction:column;gap:5px;
+ margin-top:14px;padding:13px 14px;
+ border:1px solid #815044;border-left:3px solid #e66c5f;
+ border-radius:11px;
+ background:linear-gradient(120deg,#38211f,#211a19);
+ color:#f5e5e1;
+ animation:stPageEnter .28s ease-out both;
+}
+.streak-warning[hidden]{display:none}
+.streak-warning b{font-size:13px;color:#ff9a8f}
+.streak-warning span{font-size:12px;line-height:1.5;color:#d0bfbb}
