@@ -29,11 +29,12 @@
   const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const key = "sketchTrainerCourseProgressV1";
   let progress = JSON.parse(localStorage.getItem(key)||'{}');
-  let db;
+  let db, libraryDB;
   const req = indexedDB.open("SketchTrainerCourseSubmissions",1);
   req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("works"))req.result.createObjectStore("works",{keyPath:"id",autoIncrement:true})};
   req.onsuccess=()=>{db=req.result;renderStages()};
   req.onerror=()=>{renderStages()};
+  const libReq=indexedDB.open("SketchTrainerLibrary",1);libReq.onsuccess=()=>{libraryDB=libReq.result};
   function save(){localStorage.setItem(key,JSON.stringify(progress))}
   function done(id){return !!progress[id]}
   function stageDone(i){const tasks=stages[i].tracks?stages[i].tracks.flatMap((t,j)=>t.tasks.map((_,k)=>"s"+i+"t"+j+"_"+k)):stages[i].tasks.map((_,k)=>"s"+i+"_"+k);return tasks.length>0&&tasks.every(done)}
@@ -80,7 +81,7 @@
       out.innerHTML='<div class="analysis-result"><b>Предварительная проверка</b><p>Файл: '+esc(file.name)+'</p><p>Размер: '+img.width+' × '+img.height+' px · '+(quality?'разрешение подходит для просмотра':'маленькое разрешение — лучше выбрать более чёткое фото')+'</p>'+
       (guess>=0?'<p class="success">Возможная категория по названию файла: этап '+(guess+1)+' — '+esc(categories[guess])+'</p>':'<p class="warning">По названию файла категорию определить не удалось.</p>')+
       '<p class="hint">Это не распознавание содержимого: приложение пока проверяет формат, размер и слова в имени файла. Подтверди категорию вручную после просмотра.</p><img class="analysis-preview" src="'+e.target.result+'" alt="Предпросмотр"><label>Выбери этап вручную</label><select id="confirmedCategory" class="upload-select">'+categories.map((c,i)=>'<option value="'+i+'" '+(i===guess?'selected':'')+'>Этап '+(i+1)+' · '+esc(c)+'</option>').join('')+'<option value="none">Не подходит ни к одному этапу</option></select><button id="saveCourseReference" class="primary full">Сохранить референс в выбранной категории</button></div>';
-      $("#saveCourseReference").onclick=()=>{const value=$("#confirmedCategory").value;if(value==="none"){out.innerHTML='<b class="warning">Референс отклонён.</b><p>Он не будет добавлен в учебный каталог.</p>';return}const cat=Number(value);const tx=db?.transaction("works","readwrite");if(tx){tx.objectStore("works").add({taskId:"reference-"+Date.now(),name:file.name,blob:file,category:cat,createdAt:Date.now(),reference:true});tx.oncomplete=()=>{out.insertAdjacentHTML("beforeend",'<p class="success">Референс сохранён в разделе «'+esc(categories[cat])+'» на этом устройстве.</p>')}}else out.insertAdjacentHTML("beforeend",'<p class="warning">Хранилище ещё загружается. Попробуй снова.</p>')};
+      $("#saveCourseReference").onclick=()=>{const value=$("#confirmedCategory").value;if(value==="none"){out.innerHTML='<b class="warning">Референс отклонён.</b><p>Он не будет добавлен в учебный каталог.</p>';return}const cat=Number(value);if(libraryDB){const tx=libraryDB.transaction("photos","readwrite");tx.objectStore("photos").add({title:file.name.replace(/\\.[^.]+$/,""),category:categories[cat],blob:file,createdAt:Date.now()});tx.oncomplete=()=>{out.insertAdjacentHTML("beforeend",'<p class="success">Референс сохранён в личной библиотеке в категории «'+esc(categories[cat])+'». Обнови страницу, чтобы он появился в тренировке.</p>')}}else out.insertAdjacentHTML("beforeend",'<p class="warning">Личная библиотека ещё загружается. Попробуй снова.</p>')};
     };img.src=e.target.result};
     reader.readAsDataURL(file);
   }
