@@ -21,7 +21,7 @@ await fs.mkdir(DATA_DIR, { recursive: true });
 try { users = JSON.parse(await fs.readFile(dbFile, 'utf8')); } catch {}
 let saveQueue = Promise.resolve();
 function saveUsers() {
-  saveQueue = saveQueue.then(() => fs.writeFile(dbFile, JSON.stringify(users, null, 2)));
+  saveQueue = saveQueue.catch(() => {}).then(() => fs.writeFile(dbFile, JSON.stringify(users, null, 2)));
   return saveQueue;
 }
 function verifyInitData(initData) {
@@ -35,7 +35,7 @@ function verifyInitData(initData) {
   const expected = crypto.createHmac('sha256', secret).update(dataCheckString).digest('hex');
   if (!crypto.timingSafeEqual(Buffer.from(hash), Buffer.from(expected))) return null;
   const authDate = Number(params.get('auth_date') || 0);
-  if (!authDate || Date.now()/1000 - authDate > 86400) return null;
+  if (!authDate || authDate > Date.now()/1000 + 60 || Date.now()/1000 - authDate > 86400) return null;
   try { return JSON.parse(params.get('user') || 'null'); } catch { return null; }
 }
 function auth(req,res,next) {
@@ -49,6 +49,7 @@ function dateKey(timeZone, date = new Date()) {
   const p = Object.fromEntries(parts.map(x => [x.type,x.value]));
   return `${p.year}-${p.month}-${p.day}`;
 }
+function previousDateKey(key) { const [y,m,d]=key.split('-').map(Number); return new Date(Date.UTC(y,m-1,d-1)).toISOString().slice(0,10); }
 function weekday(timeZone) {
   const day = new Intl.DateTimeFormat('en-US', { timeZone, weekday:'short' }).format(new Date());
   return ({Mon:0,Tue:1,Wed:2,Thu:3,Fri:4,Sat:5,Sun:6})[day];
@@ -70,7 +71,7 @@ app.post('/api/activity', auth, async (req,res) => {
   user.chatId=req.tgUser.id;
   const today=dateKey(user.timeZone || 'UTC');
   if (user.lastPracticeDate !== today) {
-    const yesterday=dateKey(user.timeZone || 'UTC',new Date(Date.now()-86400000));
+    const yesterday=previousDateKey(today);
     user.streak=user.lastPracticeDate===yesterday?(user.streak||0)+1:1;
     user.lastPracticeDate=today;
   }
@@ -82,6 +83,7 @@ app.post('/api/settings', auth, async (req,res) => {
   user.chatId=req.tgUser.id;
   const { enabled, times, days, timeZone }=req.body || {};
   if (!Array.isArray(times)||!times.every(t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t))||!Array.isArray(days)||!days.every(d=>Number.isInteger(d)&&d>=0&&d<=6)||typeof timeZone!=='string') return res.status(400).json({error:'Проверь время, дни и часовой пояс.'});
+  try { new Intl.DateTimeFormat('en-US',{timeZone}).format(new Date()); } catch { return res.status(400).json({error:'Неизвестный часовой пояс.'}); }
   user.enabled=!!enabled;user.times=[...new Set(times)].slice(0,8);user.days=[...new Set(days)];user.timeZone=timeZone;
   await saveUsers();
   res.json({ok:true});
