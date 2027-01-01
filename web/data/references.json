@@ -1,8 +1,20 @@
 [
   {
+    "id": "orn-003",
+    "level": "Новичок",
+    "category": "Гипсовый орнамент",
+    "title": "Круглый гипсовый рельеф",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Circular_plaster_relief_MET_sf311115.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Circular_plaster_relief_MET_sf311115.jpg",
+    "author": "The Metropolitan Museum of Art",
+    "license": "CC0",
+    "duration": 300,
+    "instruction": "Сначала отметь общую форму и центр. Затем раздели орнамент на крупные массы и передай глубину рельефа."
+  },
+  {
     "id": "geo-001",
     "level": "Новичок",
-    "category": "Геометрия",
+    "category": "Геометрические тела",
     "title": "Базовые объёмные формы",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/SolidShapes.png",
     "source": "https://commons.wikimedia.org/wiki/File:SolidShapes.png",
@@ -14,7 +26,7 @@
   {
     "id": "geo-002",
     "level": "Новичок",
-    "category": "Геометрия",
+    "category": "Геометрические тела",
     "title": "Шар и светотень",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Basic_3D_Shape_-_Sphere_-Yellow.png",
     "source": "https://commons.wikimedia.org/wiki/File:Basic_3D_Shape_-_Sphere_-Yellow.png",
@@ -26,7 +38,7 @@
   {
     "id": "geo-003",
     "level": "Новичок",
-    "category": "Геометрия",
+    "category": "Геометрические тела",
     "title": "Куб, призма и перспектива",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/3D_shapes_in_isometric_projection.svg",
     "source": "https://commons.wikimedia.org/wiki/File:3D_shapes_in_isometric_projection.svg",
@@ -38,7 +50,7 @@
   {
     "id": "orn-001",
     "level": "Новичок",
-    "category": "Орнаменты и розетки",
+    "category": "Гипсовый орнамент",
     "title": "Розетка — простая форма",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Post-Medieval_Lead_Rosette_(FindID_113914).jpg",
     "source": "https://commons.wikimedia.org/wiki/File:Post-Medieval_Lead_Rosette_(FindID_113914).jpg",
@@ -50,7 +62,7 @@
   {
     "id": "orn-002",
     "level": "Начинающий",
-    "category": "Орнаменты и розетки",
+    "category": "Гипсовый орнамент",
     "title": "Капитель колонны",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Capital_of_a_column.jpg",
     "source": "https://commons.wikimedia.org/wiki/File:Capital_of_a_column.jpg",
@@ -62,7 +74,7 @@
   {
     "id": "still-001",
     "level": "Начинающий",
-    "category": "Предметы и натюрморт",
+    "category": "Предметы и драпировка",
     "title": "Кувшин — силуэт и пропорции",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Patk%C3%B3_Still_Life_with_a_Jug_1920.jpg",
     "source": "https://commons.wikimedia.org/wiki/File:Patkó_Still_Life_with_a_Jug_1920.jpg",
@@ -74,7 +86,7 @@
   {
     "id": "still-002",
     "level": "Начинающий",
-    "category": "Предметы и натюрморт",
+    "category": "Предметы и драпировка",
     "title": "Кувшин и простые массы",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Alexej_von_Jawlensky_-_Stillleben_mit_Kanne.jpg",
     "source": "https://commons.wikimedia.org/wiki/File:Alexej_von_Jawlensky_-_Stillleben_mit_Kanne.jpg",
@@ -86,7 +98,7 @@
   {
     "id": "still-003",
     "level": "Средний",
-    "category": "Предметы и натюрморт",
+    "category": "Предметы и драпировка",
     "title": "Ваза — сложный контур",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Still-life._Vase_(Rozanova,_1912).jpg",
     "source": "https://commons.wikimedia.org/wiki/File:Still-life._Vase_(Rozanova,_1912).jpg",
@@ -98,7 +110,7 @@
   {
     "id": "pers-001",
     "level": "Средний",
-    "category": "Перспектива и объём",
+    "category": "Предметы и драпировка",
     "title": "Архитектурная капитель",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Seattle_-_St._Mark%27s_Cathedral_-_column_capital_detail.jpg",
     "source": "https://commons.wikimedia.org/wiki/File:Seattle_-_St._Mark%27s_Cathedral_-_column_capital_detail.jpg",
@@ -110,7 +122,7 @@
   {
     "id": "pers-002",
     "level": "Средний",
-    "category": "Перспектива и объём",
+    "category": "Предметы и драпировка",
     "title": "Капитель — сложная пластика",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Column_Capital_MET_vs11.154.4a.jpg",
     "source": "https://commons.wikimedia.org/wiki/File:Column_Capital_MET_vs11.154.4a.jpg",
@@ -122,7 +134,7 @@
   {
     "id": "anat-001",
     "level": "Продвинутый",
-    "category": "Анатомия",
+    "category": "Гипсовые детали",
     "title": "Гипсовая кисть",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Cement_cast_hand.jpg",
     "source": "https://commons.wikimedia.org/wiki/File:Cement_cast_hand.jpg",
@@ -134,7 +146,7 @@
   {
     "id": "anat-002",
     "level": "Продвинутый",
-    "category": "Анатомия",
+    "category": "Гипсовые детали",
     "title": "Кисть — гипсовый слепок",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Hand_cast_of_Konrad_Falke_plaster_1942.png",
     "source": "https://commons.wikimedia.org/wiki/File:Hand_cast_of_Konrad_Falke_plaster_1942.png",
@@ -146,7 +158,7 @@
   {
     "id": "anat-003",
     "level": "Продвинутый",
-    "category": "Портрет",
+    "category": "Гипсовая голова",
     "title": "Гипсовый портретный бюст",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Clemens_Brentano_by_Christian_Friedrich_Tieck_1803.jpg",
     "source": "https://commons.wikimedia.org/wiki/File:Clemens_Brentano_by_Christian_Friedrich_Tieck_1803.jpg",
@@ -158,7 +170,7 @@
   {
     "id": "pro-001",
     "level": "PRO",
-    "category": "Фигура человека",
+    "category": "Фигура в драпировке",
     "title": "Фигура в драпировке — сложная поза",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Marble_statue_of_a_draped_seated_man_MET_DP338135.jpg",
     "source": "https://commons.wikimedia.org/wiki/File:Marble_statue_of_a_draped_seated_man_MET_DP338135.jpg",
@@ -170,7 +182,7 @@
   {
     "id": "pro-002",
     "level": "PRO",
-    "category": "Фигура человека",
+    "category": "Фигура в драпировке",
     "title": "Фигура в драпировке — жест и ритм",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Standing_Draped_Female_Figure_MET_17.236.7.jpg",
     "source": "https://commons.wikimedia.org/wiki/File:Standing_Draped_Female_Figure_MET_17.236.7.jpg",
