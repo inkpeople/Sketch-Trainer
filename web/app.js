@@ -36,7 +36,7 @@ const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'Локальное
 document.querySelector('#reminderOn').checked=localStorage.reminderOn==='true';
 let reminderTimes=JSON.parse(localStorage.reminderTimes||'null');
 if(!Array.isArray(reminderTimes)||!reminderTimes.length)reminderTimes=[localStorage.reminderTime||'19:00'];
-reminderTimes=[...new Set(reminderTimes)].filter(t=>/^([01]\\d|2[0-3]):[0-5]\\d$/.test(t)).sort();
+reminderTimes=[...new Set(reminderTimes)].filter(t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t)).sort();
 const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'Локальное время';
 const offsetFmt=new Intl.DateTimeFormat('ru-RU',{timeZone:zone,timeZoneName:'longOffset'});
 const offset=offsetFmt.formatToParts(new Date()).find(p=>p.type==='timeZoneName')?.value||'';
