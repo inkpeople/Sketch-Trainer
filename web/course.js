@@ -62,7 +62,7 @@
   function save(){localStorage.setItem(key,JSON.stringify(progress))}
   function done(id){return !!progress[id]}
   function stageDone(i){const tasks=stages[i].tracks?stages[i].tracks.flatMap((t,j)=>t.tasks.map((_,k)=>"s"+i+"t"+j+"_"+k)):stages[i].tasks.map((_,k)=>"s"+i+"_"+k);return tasks.length>0&&tasks.every(done)}
-  function unlocked(i){return i===0||stageDone(i-1)}
+  function unlocked(i){return true}
   function taskList(i){const s=stages[i];return s.tracks?s.tracks.flatMap((t,j)=>t.tasks.map((name,k)=>({id:"s"+i+"t"+j+"_"+k,name,track:t.name}))):s.tasks.map((name,k)=>({id:"s"+i+"_"+k,name}))}
   function renderStages(){
     const root=$("#levels");if(!root)return;
