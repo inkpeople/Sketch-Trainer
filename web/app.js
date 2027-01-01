@@ -108,3 +108,10 @@ document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{
  const category=cats[Number(b.dataset.cat)][0];
  selectRefs(references.filter(r=>r.category===category).concat(personalRefs.filter(r=>r.category===category)),category);
 });
+
+document.querySelector('#clearMyPhotos').onclick=()=>{
+ if(!personalDB){document.querySelector('#myPhotoStatus').textContent='Хранилище ещё загружается.';return}
+ if(!confirm('Удалить все фотографии, загруженные тобой на этом устройстве?'))return;
+ const req=photoStore('readwrite').clear();
+ req.onsuccess=async()=>{personalRefs.forEach(p=>URL.revokeObjectURL(p.image));personalRefs=[];activeReferences=references.slice();refIndex=0;document.querySelector('#myPhotoStatus').textContent='Личная библиотека очищена.';renderMyPhotos();};
+};
