@@ -54,11 +54,42 @@
     localStorage.setItem(key,JSON.stringify(progress));
   }
   let db;
+  const worksByTask=new Map();
   const req = indexedDB.open("SketchTrainerCourseSubmissions",1);
   req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("works"))req.result.createObjectStore("works",{keyPath:"id",autoIncrement:true})};
-  req.onsuccess=()=>{db=req.result;renderStages()};
+  req.onsuccess=()=>{db=req.result;loadWorkRecords().then(renderStages)};
   req.onerror=()=>{renderStages()};
   function save(){localStorage.setItem(key,JSON.stringify(progress))}
+  async function loadWorkRecords(){
+    if(!db)return;
+    const records=await new Promise(resolve=>{
+      const request=db.transaction("works","readonly").objectStore("works").getAll();
+      request.onsuccess=()=>resolve(request.result||[]);
+      request.onerror=()=>resolve([]);
+    });
+    worksByTask.clear();
+    records.forEach(record=>worksByTask.set(record.taskId,{record,url:URL.createObjectURL(record.blob)}));
+  }
+  function ensureWorkViewer(){
+    if($("#workViewer"))return;
+    const viewer=document.createElement("div");
+    viewer.id="workViewer";viewer.className="work-viewer";viewer.hidden=true;
+    viewer.innerHTML='<div class="work-viewer-backdrop" data-close-viewer></div><section class="work-viewer-panel" role="dialog" aria-modal="true" aria-labelledby="workViewerTitle"><div class="work-viewer-head"><b id="workViewerTitle">Референс задания</b><button type="button" class="work-viewer-close" data-close-viewer aria-label="Закрыть">×</button></div><div class="work-viewer-image-wrap"><img id="workViewerImage" alt="Загруженное изображение для задания"></div><p class="work-viewer-hint">Используй изображение как образец во время рисунка.</p></section>';
+    document.body.appendChild(viewer);
+    viewer.querySelectorAll("[data-close-viewer]").forEach(el=>el.addEventListener("click",closeWorkViewer));
+  }
+  function openWorkViewer(taskId,title){
+    const saved=worksByTask.get(taskId);if(!saved)return;
+    ensureWorkViewer();
+    $("#workViewerTitle").textContent=title;
+    $("#workViewerImage").src=saved.url;
+    $("#workViewer").hidden=false;
+    document.body.classList.add("work-viewer-open");
+  }
+  function closeWorkViewer(){
+    const viewer=$("#workViewer");if(viewer)viewer.hidden=true;
+    document.body.classList.remove("work-viewer-open");
+  }
   function done(id){return !!progress[id]}
   function stageDone(i){const tasks=stages[i].tracks?stages[i].tracks.flatMap((t,j)=>t.tasks.map((_,k)=>"s"+i+"t"+j+"_"+k)):stages[i].tasks.map((_,k)=>"s"+i+"_"+k);return tasks.length>0&&tasks.every(done)}
   function unlocked(i){return true}
@@ -79,21 +110,30 @@
       (s.tracks?s.tracks.map((t,j)=>'<h3 class="track-title">'+esc(t.name)+'</h3>'+t.tasks.map((n,k)=>taskCard({id:"s"+i+"t"+j+"_"+k,name:n,track:t.name})).join('')).join(''):tasks.map(taskCard).join(''))+
       '<div class="course-foot">'+(stageDone(i)?'<b class="success">Отличная работа! Этот этап пройден. Можно двигаться дальше.</b>':'<b>Загрузи рисунок к каждому заданию — и откроется следующий этап.</b>')+'</div>';
     panel.querySelectorAll('[data-submit]').forEach(b=>b.onclick=()=>{$("#workFile_"+b.dataset.submit).click()});
+    panel.querySelectorAll('[data-view-work]').forEach(b=>b.onclick=()=>{const task=tasks.find(t=>t.id===b.dataset.viewWork);if(task)openWorkViewer(task.id,task.name)});
     panel.querySelectorAll('[data-work-file]').forEach(input=>input.onchange=()=>submitWork(input.dataset.workFile,input.files[0],i));
     panel.scrollIntoView({behavior:"smooth"});
   }
-  function taskCard(t){return '<article class="task-card"><div><b>'+esc(t.name)+'</b>'+(t.track?'<small>'+esc(t.track)+'</small>':'')+'<span class="task-status '+(done(t.id)?'success':'')+'">'+(done(t.id)?'✓ Рисунок добавлен':'Ждёт твоего рисунка')+'</span></div><input hidden type="file" id="workFile_'+t.id+'" data-work-file="'+t.id+'" accept="image/*"><button class="secondary" data-submit="'+t.id+'">'+(done(t.id)?'Заменить рисунок':'Добавить рисунок')+'</button></article>'}
+  function taskCard(t){
+    const saved=worksByTask.get(t.id);
+    return '<article class="task-card '+(saved?'has-work':'')+'"><div class="task-card-info"><b>'+esc(t.name)+'</b>'+(t.track?'<small>'+esc(t.track)+'</small>':'')+'<span class="task-status '+(saved?'success':'')+'">'+(saved?'✓ Рисунок добавлен':'Ждёт твоего рисунка')+'</span>'+(saved?'<button type="button" class="work-preview-button" data-view-work="'+t.id+'"><img src="'+saved.url+'" alt=""><span>Открыть изображение ↗</span></button>':'<small class="task-no-preview">После загрузки изображение появится здесь.</small>')+'</div><input hidden type="file" id="workFile_'+t.id+'" data-work-file="'+t.id+'" accept="image/*"><button class="secondary" data-submit="'+t.id+'">'+(saved?'Заменить рисунок':'Добавить рисунок')+'</button></article>'
+  }
   function submitWork(id,file,stage){
     if(!file)return;
     if(!file.type.startsWith("image/")){alert("Выбери фотографию или изображение.");return}
     if(!db){alert("Хранилище работ ещё не готово. Обнови страницу и попробуй снова.");return}
-    const record={taskId:id,name:file.name,blob:file,createdAt:Date.now()};
     const tx=db.transaction("works","readwrite");
-    tx.objectStore("works").add(record);
-    tx.oncomplete=()=>{progress[id]=true;save();openStage(stage);renderStages()};
+    const store=tx.objectStore("works");
+    const read=store.getAll();
+    read.onsuccess=()=>{
+      read.result.filter(item=>item.taskId===id).forEach(item=>store.delete(item.id));
+      store.add({taskId:id,name:file.name,blob:file,createdAt:Date.now()});
+    };
+    tx.oncomplete=async()=>{await loadWorkRecords();progress[id]=true;save();openStage(stage);renderStages()};
     tx.onerror=()=>alert("Не получилось сохранить рисунок. Работа не засчитана — попробуй ещё раз.");
   }
   function init(){
+    ensureWorkViewer();
     const path=$("#levels")?.parentElement;
     if(path&&!$("#courseWorkspace")){const panel=document.createElement("section");panel.id="courseWorkspace";panel.className="course-workspace";panel.hidden=true;path.insertAdjacentElement("afterend",panel)}
     renderStages();
