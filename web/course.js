@@ -67,8 +67,13 @@
       request.onsuccess=()=>resolve(request.result||[]);
       request.onerror=()=>resolve([]);
     });
+    for(const saved of worksByTask.values())URL.revokeObjectURL(saved.url);
     worksByTask.clear();
-    records.forEach(record=>worksByTask.set(record.taskId,{record,url:URL.createObjectURL(record.blob)}));
+    records.forEach(record=>{
+      const previous=worksByTask.get(record.taskId);
+      if(previous)URL.revokeObjectURL(previous.url);
+      worksByTask.set(record.taskId,{record,url:URL.createObjectURL(record.blob)});
+    });
   }
   function ensureWorkViewer(){
     if($("#workViewer"))return;
